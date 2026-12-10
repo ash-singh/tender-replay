@@ -3,7 +3,12 @@ import { extractText, getDocumentProxy } from "unpdf";
 import type { Page } from "./schemas";
 
 export async function pdfToPages(file: string): Promise<Page[]> {
-  const pdf = await getDocumentProxy(new Uint8Array(await readFile(file)));
+  return pdfBytesToPages(new Uint8Array(await readFile(file)));
+}
+
+/** Parse PDF bytes in memory (used for uploads, which are never written to disk). */
+export async function pdfBytesToPages(bytes: Uint8Array): Promise<Page[]> {
+  const pdf = await getDocumentProxy(bytes);
   const { text } = await extractText(pdf, { mergePages: false });
   return text.map((t, i) => ({ n: i + 1, text: t.replace(/[ \t]+/g, " ").trim() }));
 }

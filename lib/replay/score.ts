@@ -1,14 +1,15 @@
 import { z } from "zod";
-import { callJson, JUDGE_MODEL } from "./llm";
-import { Match, type AnswerKey, type Finding, type HumanReview, type Requirement, type Scorecard } from "./schemas";
+import { callJson, JUDGE_MODEL, type CallJson } from "./llm";
+import { Match, NOT_CHECKED, type AnswerKey, type Finding, type HumanReview, type Requirement, type Scorecard } from "./schemas";
 
-export const isFlag = (f: Finding) => f.status !== "met";
+/** A flag is a real claim that the bid falls short; a requirement the checker skipped is not one. */
+export const isFlag = (f: Finding) => f.status !== "met" && f.reason !== NOT_CHECKED;
 
 /** Opus judge: which flagged finding (if any) describes each known issue. Never seen by extract/check. */
-export async function matchIssues(findings: Finding[], reqs: Requirement[], key: AnswerKey): Promise<Match[]> {
+export async function matchIssues(findings: Finding[], reqs: Requirement[], key: AnswerKey, llm: CallJson = callJson): Promise<Match[]> {
   const flags = findings.filter(isFlag).map((f) => ({ ...f, requirement: reqs.find((r) => r.id === f.reqId)?.text }));
   if (!flags.length || !key.issues.length) return [];
-  const out = await callJson({
+  const out = await llm({
     model: JUDGE_MODEL,
     system: `You grade an AI tender reviewer against an answer key. For each flagged finding, return the id of the known issue it identifies, or omit the flag if it matches none. A flag counts only if it points at the same underlying defect in the bid, not merely the same topic. Several flags may map to the same issue; each flag maps to at most one issue.`,
     user: `<known_issues>\n${JSON.stringify(key.issues, null, 1)}\n</known_issues>\n<flags>\n${JSON.stringify(flags, null, 1)}\n</flags>`,

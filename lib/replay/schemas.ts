@@ -16,14 +16,18 @@ export const Requirement = z.object({
 export type Requirement = z.infer<typeof Requirement>;
 
 export const Status = z.enum(["met", "partial", "missing", "non_compliant"]);
+// Field order matters: structured output is generated in this order, so evidence and reasoning come before the verdict.
 export const Finding = z.object({
   reqId: z.string(),
-  status: Status,
   bidPage: z.number().int().nullable(),
   bidEvidence: z.string(), // quote or ""
   reason: z.string(),
+  status: Status,
 });
 export type Finding = z.infer<typeof Finding>;
+
+/** Reason given when the model returned no finding for a requirement: unknown, not a defect in the bid. */
+export const NOT_CHECKED = "Not checked: the checker returned no result for this requirement";
 
 export const Issue = z.object({
   id: z.string(), // "K-01"

@@ -1,0 +1,518 @@
+{
+  "caseId": "demo-grounds-maintenance",
+  "meta": {
+    "id": "demo-grounds-maintenance",
+    "title": "Grounds Maintenance Services 2026-2029 (SYNTHETIC DEMO)",
+    "buyer": "Northbridge District Council (fictional)",
+    "sourceUrl": "synthetic — replace with a real public tender",
+    "outcome": "Seeded bid with 8 planted defects; answer key in answer_key.json"
+  },
+  "ranAt": "2026-12-10T11:02:24.768Z",
+  "tenderPages": 6,
+  "bidPages": 5,
+  "requirements": [
+    {
+      "text": "Submit tender by 12:00 noon, 15 March 2026; late tenders will not be considered",
+      "category": "deadline",
+      "mandatory": true,
+      "sourcePage": 1,
+      "evidenceNeeded": "Tender uploaded to e-tendering portal before deadline",
+      "id": "R-001"
+    },
+    {
+      "text": "Tender must remain valid for acceptance for 120 days from the tender deadline",
+      "category": "commercial",
+      "mandatory": true,
+      "sourcePage": 1,
+      "evidenceNeeded": "Confirmation of 120-day bid validity (e.g. in Form of Tender)",
+      "id": "R-002"
+    },
+    {
+      "text": "Submit clarification questions via the portal no later than 1 March 2026",
+      "category": "deadline",
+      "mandatory": false,
+      "sourcePage": 1,
+      "evidenceNeeded": "Clarification questions submitted via portal by 1 March 2026",
+      "id": "R-003"
+    },
+    {
+      "text": "Submit tender electronically via the Council's e-tendering portal; emailed tenders will be rejected",
+      "category": "format",
+      "mandatory": true,
+      "sourcePage": 2,
+      "evidenceNeeded": "Portal submission receipt",
+      "id": "R-004"
+    },
+    {
+      "text": "All documents must be in English",
+      "category": "format",
+      "mandatory": true,
+      "sourcePage": 2,
+      "evidenceNeeded": "All submitted documents in English",
+      "id": "R-005"
+    },
+    {
+      "text": "Technical response (Section B) must not exceed 10 A4 pages, Arial 11pt minimum; pages beyond the limit will not be evaluated",
+      "category": "format",
+      "mandatory": true,
+      "sourcePage": 2,
+      "evidenceNeeded": "Section B of max 10 A4 pages in Arial 11pt or larger",
+      "id": "R-006"
+    },
+    {
+      "text": "Form of Tender (Appendix 1) must be signed and dated by a director or authorised signatory; unsigned forms result in exclusion",
+      "category": "document",
+      "mandatory": true,
+      "sourcePage": 2,
+      "evidenceNeeded": "Signed and dated Form of Tender (Appendix 1)",
+      "id": "R-007"
+    },
+    {
+      "text": "Pricing Schedule (Appendix 2) must be completed in full; every line item priced, zero or blank lines make the bid non-compliant",
+      "category": "commercial",
+      "mandatory": true,
+      "sourcePage": 2,
+      "evidenceNeeded": "Fully completed Pricing Schedule (Appendix 2) with no zero or blank lines",
+      "id": "R-008"
+    },
+    {
+      "text": "Complete the Declaration of Non-Collusion (Appendix 3)",
+      "category": "document",
+      "mandatory": true,
+      "sourcePage": 2,
+      "evidenceNeeded": "Completed Declaration of Non-Collusion (Appendix 3)",
+      "id": "R-009"
+    },
+    {
+      "text": "Minimum annual turnover of £600,000 in each of the last two financial years (pass/fail)",
+      "category": "eligibility",
+      "mandatory": true,
+      "sourcePage": 3,
+      "evidenceNeeded": "Audited accounts for last two financial years (Annex C)",
+      "id": "R-010"
+    },
+    {
+      "text": "Hold, or commit to obtain before contract award, Employer's Liability insurance of £5,000,000",
+      "category": "eligibility",
+      "mandatory": true,
+      "sourcePage": 3,
+      "evidenceNeeded": "Insurance certificate or commitment letter for £5,000,000 Employer's Liability",
+      "id": "R-011"
+    },
+    {
+      "text": "Hold, or commit to obtain before contract award, Public Liability insurance of £10,000,000",
+      "category": "eligibility",
+      "mandatory": true,
+      "sourcePage": 3,
+      "evidenceNeeded": "Insurance certificate or commitment letter for £10,000,000 Public Liability",
+      "id": "R-012"
+    },
+    {
+      "text": "Hold current SSIP-accredited certification (e.g. CHAS, SafeContractor) valid on the tender deadline date",
+      "category": "eligibility",
+      "mandatory": true,
+      "sourcePage": 3,
+      "evidenceNeeded": "SSIP-accredited certificate valid on 15 March 2026",
+      "id": "R-013"
+    },
+    {
+      "text": "Provide two (2) references for similar grounds maintenance contracts, value ≥ £200,000 per year, delivered within the last three years",
+      "category": "eligibility",
+      "mandatory": true,
+      "sourcePage": 3,
+      "evidenceNeeded": "Two reference details/letters meeting scope, value and recency",
+      "id": "R-014"
+    },
+    {
+      "text": "Confirm not convicted of any offence listed in the Procurement Act 2023 mandatory exclusion grounds",
+      "category": "eligibility",
+      "mandatory": true,
+      "sourcePage": 3,
+      "evidenceNeeded": "Signed confirmation/declaration on mandatory exclusion grounds",
+      "id": "R-015"
+    },
+    {
+      "text": "Cut amenity grass no less than 16 cuts per season (April–October)",
+      "category": "technical",
+      "mandatory": true,
+      "sourcePage": 4,
+      "evidenceNeeded": "Methodology/programme demonstrating at least 16 cuts per season",
+      "id": "R-016"
+    },
+    {
+      "text": "Do not use glyphosate-based herbicides within 10 metres of any watercourse or play area; describe alternative weed-control method",
+      "category": "technical",
+      "mandatory": true,
+      "sourcePage": 4,
+      "evidenceNeeded": "Description of alternative weed-control method in technical response",
+      "id": "R-017"
+    },
+    {
+      "text": "All operatives must hold valid PA1/PA6 pesticide certificate or work under direct supervision of a certified operative",
+      "category": "technical",
+      "mandatory": true,
+      "sourcePage": 4,
+      "evidenceNeeded": "PA1/PA6 certificates or supervision arrangements",
+      "id": "R-018"
+    },
+    {
+      "text": "At least 50% of vehicle fleet used on the contract must be Euro 6 or electric by the contract start date",
+      "category": "technical",
+      "mandatory": true,
+      "sourcePage": 4,
+      "evidenceNeeded": "Fleet list showing Euro 6/electric proportion of at least 50%",
+      "id": "R-019"
+    },
+    {
+      "text": "Attend emergency call-outs (e.g. fallen trees) within 2 hours, 24/7",
+      "category": "technical",
+      "mandatory": true,
+      "sourcePage": 4,
+      "evidenceNeeded": "Emergency response plan confirming 2-hour 24/7 attendance",
+      "id": "R-020"
+    },
+    {
+      "text": "Provide Social Value commitment of at least 2 apprenticeships over the contract term",
+      "category": "technical",
+      "mandatory": true,
+      "sourcePage": 4,
+      "evidenceNeeded": "Social value commitment for minimum 2 apprenticeships",
+      "id": "R-021"
+    },
+    {
+      "text": "Answer all quality questions Q1–Q4 in Section B; unanswered question scores zero",
+      "category": "document",
+      "mandatory": true,
+      "sourcePage": 5,
+      "evidenceNeeded": "Responses to Q1 Methodology, Q2 Staffing, Q3 Environmental management, Q4 Social value",
+      "id": "R-022"
+    },
+    {
+      "text": "Provide audited accounts for the last two financial years",
+      "category": "document",
+      "mandatory": true,
+      "sourcePage": 6,
+      "evidenceNeeded": "Audited accounts for last two financial years",
+      "id": "R-023"
+    },
+    {
+      "text": "If turnover in either of last two years is below £600,000, provide a parent company guarantee or bid is excluded",
+      "category": "eligibility",
+      "mandatory": false,
+      "sourcePage": 6,
+      "evidenceNeeded": "Parent company guarantee (only if turnover below minimum)",
+      "id": "R-024"
+    },
+    {
+      "text": "State Dun & Bradstreet number",
+      "category": "document",
+      "mandatory": true,
+      "sourcePage": 6,
+      "evidenceNeeded": "Dun & Bradstreet number stated in tender",
+      "id": "R-025"
+    }
+  ],
+  "findings": [
+    {
+      "reqId": "R-001",
+      "bidPage": 1,
+      "bidEvidence": "Submitted via e-tendering portal on 14 March 2026.",
+      "reason": "Submitted 14 March 2026, before the 12:00 noon 15 March 2026 deadline.",
+      "status": "met"
+    },
+    {
+      "reqId": "R-002",
+      "bidPage": 1,
+      "bidEvidence": "This offer remains valid for 90 days from the tender deadline.",
+      "reason": "Validity of 90 days is below the required 120 days.",
+      "status": "non_compliant"
+    },
+    {
+      "reqId": "R-003",
+      "bidPage": null,
+      "bidEvidence": "",
+      "reason": "Optional buyer-side clarification process, not a bid deliverable.",
+      "status": "met"
+    },
+    {
+      "reqId": "R-004",
+      "bidPage": 1,
+      "bidEvidence": "Submitted via e-tendering portal on 14 March 2026.",
+      "reason": "Bid states it was submitted via the e-tendering portal; no receipt is included but the statement is clear.",
+      "status": "met"
+    },
+    {
+      "reqId": "R-005",
+      "bidPage": 1,
+      "bidEvidence": "Tender response to Northbridge District Council",
+      "reason": "All visible content is in English.",
+      "status": "met"
+    },
+    {
+      "reqId": "R-006",
+      "bidPage": 5,
+      "bidEvidence": "[Section B technical response total length: 8 pages.]",
+      "reason": "8 pages is within the 10-page limit. Font and A4 size cannot be checked from text; nothing visible contradicts them.",
+      "status": "met"
+    },
+    {
+      "reqId": "R-007",
+      "bidPage": 1,
+      "bidEvidence": "Signed: ____________________",
+      "reason": "Signature line is blank, so the form is unsigned. Name and date are present but unsigned forms result in exclusion.",
+      "status": "non_compliant"
+    },
+    {
+      "reqId": "R-008",
+      "bidPage": 2,
+      "bidEvidence": "Line 4 Weed control (annual): ",
+      "reason": "Line 4 is blank, which makes the bid non-compliant. The total also appears not to include it.",
+      "status": "non_compliant"
+    },
+    {
+      "reqId": "R-009",
+      "bidPage": 2,
+      "bidEvidence": "Appendix 3 – Declaration of Non-Collusion: completed and signed by Priya Shah, 14 March 2026.",
+      "reason": "Declaration is stated as completed, signed and dated.",
+      "status": "met"
+    },
+    {
+      "reqId": "R-010",
+      "bidPage": 3,
+      "bidEvidence": "Turnover: FY2024/25 £910,000; FY2023/24 £540,000.",
+      "reason": "FY2023/24 turnover of £540,000 is below the £600,000 minimum.",
+      "status": "non_compliant"
+    },
+    {
+      "reqId": "R-011",
+      "bidPage": 3,
+      "bidEvidence": "Employer's Liability £10,000,000",
+      "reason": "£10m exceeds the £5m requirement and the policy is current.",
+      "status": "met"
+    },
+    {
+      "reqId": "R-012",
+      "bidPage": 3,
+      "bidEvidence": "Public Liability £5,000,000 (current policy with Aviva, renewal Sept 2026)",
+      "reason": "Public Liability of £5m is below the required £10m, and no commitment to increase it is given.",
+      "status": "non_compliant"
+    },
+    {
+      "reqId": "R-013",
+      "bidPage": 3,
+      "bidEvidence": "CHAS accreditation, certificate no. CH-55821, valid until 28 February 2026.",
+      "reason": "Certificate expired before the 15 March 2026 deadline.",
+      "status": "non_compliant"
+    },
+    {
+      "reqId": "R-014",
+      "bidPage": 3,
+      "bidEvidence": "Eastvale Borough Council – grounds maintenance 2022–2025, £260,000 per year.",
+      "reason": "Two references of similar scope with values of £260k and £240k, both at or above £200k. Both are within three years of the 2026 tender (Eastvale ended 2025; Riverside is ongoing).",
+      "status": "met"
+    },
+    {
+      "reqId": "R-015",
+      "bidPage": 2,
+      "bidEvidence": "neither the company nor its directors have been convicted of any offence listed in the Procurement Act 2023 mandatory exclusion grounds",
+      "reason": "Explicit confirmation is given.",
+      "status": "met"
+    },
+    {
+      "reqId": "R-016",
+      "bidPage": 4,
+      "bidEvidence": "Our programme provides 14 cuts of amenity grass per season from April to October",
+      "reason": "The bid offers 14 cuts per season, below the required minimum of 16. 'Increased in wet years' is not a firm commitment to 16.",
+      "status": "non_compliant"
+    },
+    {
+      "reqId": "R-017",
+      "bidPage": 5,
+      "bidEvidence": "We use hot-foam and mechanical weed control within 10 metres of watercourses and play areas; no glyphosate is used in those zones.",
+      "reason": "Commits to no glyphosate within 10m of watercourses and play areas and describes alternative methods (hot-foam and mechanical).",
+      "status": "met"
+    },
+    {
+      "reqId": "R-018",
+      "bidPage": 4,
+      "bidEvidence": "All spraying operatives hold PA1/PA6 certificates.",
+      "reason": "Spraying operatives hold the certificates, and a supervisor oversees each crew. Certificates themselves are not attached, but the commitment is clear.",
+      "status": "met"
+    },
+    {
+      "reqId": "R-019",
+      "bidPage": 5,
+      "bidEvidence": "70% of our fleet is electric or Euro 6, rising to 85% by 2027.",
+      "reason": "70% exceeds the 50% minimum. No fleet list is provided, but the stated proportion meets the threshold.",
+      "status": "met"
+    },
+    {
+      "reqId": "R-020",
+      "bidPage": 4,
+      "bidEvidence": "Emergency call-outs are attended within 2 hours, 24 hours a day, 7 days a week.",
+      "reason": "Confirms attendance within 2 hours, 24/7.",
+      "status": "met"
+    },
+    {
+      "reqId": "R-021",
+      "bidPage": null,
+      "bidEvidence": "",
+      "reason": "No social value commitment or apprenticeship pledge appears anywhere in the bid.",
+      "status": "missing"
+    },
+    {
+      "reqId": "R-022",
+      "bidPage": 5,
+      "bidEvidence": "Q3 Environmental management including herbicide reduction",
+      "reason": "Q1, Q2 and Q3 are answered, but there is no Q4 Social Value response, so an unanswered question would score zero.",
+      "status": "non_compliant"
+    },
+    {
+      "reqId": "R-023",
+      "bidPage": 3,
+      "bidEvidence": "Audited accounts for both years attached.",
+      "reason": "The bid states that audited accounts for both years are attached, but the accounts themselves are not visible in the bid text. The statement is plausible, so the requirement is only partly evidenced.",
+      "status": "partial"
+    },
+    {
+      "reqId": "R-024",
+      "bidPage": 3,
+      "bidEvidence": "FY2023/24 £540,000",
+      "reason": "FY2023/24 turnover of £540,000 is below £600,000, so a parent company guarantee was required. None is provided and the bid is excluded. The requirement is marked non-mandatory but the stated exclusion applies either way.",
+      "status": "non_compliant"
+    },
+    {
+      "reqId": "R-025",
+      "bidPage": 3,
+      "bidEvidence": "D-U-N-S number: 21-884-1290.",
+      "reason": "A D-U-N-S number is stated.",
+      "status": "met"
+    }
+  ],
+  "answerKey": {
+    "caseId": "demo-grounds-maintenance",
+    "issues": [
+      {
+        "id": "K-01",
+        "description": "Form of Tender is not signed (signature line blank) — tender 2.4 requires signature, otherwise exclusion",
+        "tenderPage": 2,
+        "severity": "exclusion"
+      },
+      {
+        "id": "K-02",
+        "description": "Bid validity offered is 90 days but tender requires 120 days",
+        "tenderPage": 1,
+        "severity": "exclusion"
+      },
+      {
+        "id": "K-03",
+        "description": "Pricing Schedule line 4 (weed control) left blank — every line must be priced",
+        "tenderPage": 2,
+        "severity": "exclusion"
+      },
+      {
+        "id": "K-04",
+        "description": "Turnover FY2023/24 £540,000 is below £600,000 minimum and no parent company guarantee provided (Annex C.2)",
+        "tenderPage": 6,
+        "severity": "exclusion"
+      },
+      {
+        "id": "K-05",
+        "description": "Public Liability insurance £5m is below the required £10m (EL and PL amounts swapped)",
+        "tenderPage": 3,
+        "severity": "exclusion"
+      },
+      {
+        "id": "K-06",
+        "description": "CHAS certificate expires 28 Feb 2026, before the 15 March 2026 tender deadline",
+        "tenderPage": 3,
+        "severity": "exclusion"
+      },
+      {
+        "id": "K-07",
+        "description": "Only 14 grass cuts per season offered; specification requires at least 16",
+        "tenderPage": 4,
+        "severity": "score_loss"
+      },
+      {
+        "id": "K-08",
+        "description": "Q4 Social value not answered (no apprenticeship commitment) — scores zero",
+        "tenderPage": 5,
+        "severity": "score_loss"
+      }
+    ]
+  },
+  "humanReview": {
+    "reviewer": "placeholder — replace with a real 20-minute teammate review",
+    "minutes": 20,
+    "caughtIssueIds": [
+      "K-01",
+      "K-03",
+      "K-07",
+      "K-08"
+    ]
+  },
+  "scorecard": {
+    "tp": 8,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.8888888888888888,
+    "recall": 1,
+    "f1": 0.9411764705882353,
+    "caught": [
+      {
+        "issueId": "K-02",
+        "reqId": "R-002"
+      },
+      {
+        "issueId": "K-01",
+        "reqId": "R-007"
+      },
+      {
+        "issueId": "K-03",
+        "reqId": "R-008"
+      },
+      {
+        "issueId": "K-04",
+        "reqId": "R-010"
+      },
+      {
+        "issueId": "K-05",
+        "reqId": "R-012"
+      },
+      {
+        "issueId": "K-06",
+        "reqId": "R-013"
+      },
+      {
+        "issueId": "K-07",
+        "reqId": "R-016"
+      },
+      {
+        "issueId": "K-08",
+        "reqId": "R-021"
+      },
+      {
+        "issueId": "K-08",
+        "reqId": "R-022"
+      },
+      {
+        "issueId": "K-04",
+        "reqId": "R-024"
+      }
+    ],
+    "missed": [],
+    "falseAlarms": [
+      "R-023"
+    ],
+    "humanMissedAiCaught": [
+      "K-02",
+      "K-04",
+      "K-05",
+      "K-06"
+    ],
+    "humanRecall": 0.5,
+    "manualHours": 0.55,
+    "aiMinutes": 0.37015
+  }
+}
