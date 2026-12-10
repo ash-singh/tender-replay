@@ -34,6 +34,38 @@ body {
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Start page hero: the magnifier glides over the tender, then rests on the red line for a few seconds. Its box is
+   placed so that at rest the lens sits where the original illustration had it. */
+.hero-magnifier {
+  position: absolute;
+  left: 35.2%;
+  top: 20.3%;
+  width: 59.2%;
+  aspect-ratio: 710 / 734;
+  animation: hero-glide 9s ease-in-out infinite;
+  will-change: transform;
+}
+.hero-magnifier img { filter: drop-shadow(0 14px 14px rgb(18 38 68 / 0.18)); }
+/* The lens glass: a soft shine, drawn in code because the cut-out lens is empty. */
+.hero-magnifier::before {
+  content: "";
+  position: absolute;
+  left: 4.3%;
+  top: 4.5%;
+  width: 54.2%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.08) 45%, rgb(58 100 160 / 0.1) 100%);
+}
+@keyframes hero-glide {
+  0%, 100% { transform: translate(-14%, -12%) rotate(-2deg); }
+  35% { transform: translate(-4%, -16%) rotate(1deg); }
+  60%, 85% { transform: translate(-6%, 1%) rotate(0deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-magnifier { animation: none; transform: translate(-6%, 1%); }
+}
+
 @media print {
   body { background: #fff; }
   .no-print { display: none !important; }

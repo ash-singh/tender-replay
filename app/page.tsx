@@ -48,9 +48,16 @@ export default async function Home() {
           </div>
           <TrustBadges className="mt-8" codeRequired={accessCodeRequired()} />
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/visuals/hero.jpg" alt="" aria-hidden="true" width={1200} height={984}
-            className="mx-auto w-full max-w-sm select-none md:max-w-none" style={HERO_FADE} />
+          {/* Two layers: the paper stack, and the magnifier that glides over it and settles on the red line.
+              The motion lives in globals.css (.hero-magnifier) and stops for people who reduce motion. */}
+          <div aria-hidden="true" className="relative mx-auto aspect-[1200/984] w-full max-w-sm select-none md:max-w-none" style={HERO_FADE}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/visuals/hero-stack.jpg" alt="" width={1200} height={984} className="absolute inset-0 h-full w-full" />
+            <div className="hero-magnifier">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/visuals/hero-magnifier.png" alt="" width={710} height={734} className="h-full w-full" />
+            </div>
+          </div>
         </div>
       </section>
 
