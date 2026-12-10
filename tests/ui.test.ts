@@ -42,6 +42,10 @@ describe("check loader", () => {
     expect(css).toMatch(/prefers-reduced-motion: reduce\)[\s\S]*\.check-loader-glass[\s\S]*animation: none/);
     expect(css).toMatch(/prefers-reduced-motion: reduce\)[\s\S]*\.check-loader-line[\s\S]*animation: none/);
   });
+  it("starts a second check from zero, never flashing the last check's message", () => {
+    // Resetting the clock in an effect paints one frame with the old elapsed time first.
+    expect(form).toMatch(/setBusy\(true\); setElapsed\(0\);/);
+  });
   it("has no percentage bar", () => {
     expect(loader).not.toMatch(/%|progress/i);
   });

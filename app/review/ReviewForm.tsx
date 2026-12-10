@@ -105,7 +105,6 @@ export default function ReviewForm({ codeRequired }: { codeRequired: boolean }) 
   }, []);
   useEffect(() => {
     if (!busy) return;
-    setElapsed(0);
     const t = setInterval(() => setElapsed((s) => s + 1), 1000);
     return () => clearInterval(t);
   }, [busy]);
@@ -113,7 +112,7 @@ export default function ReviewForm({ codeRequired }: { codeRequired: boolean }) 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    setBusy(true); setErr(null); setReview(null);
+    setBusy(true); setElapsed(0); setErr(null); setReview(null);
     try {
       const res = await fetch("/api/review", { method: "POST", body: data });
       const body = await res.json();
