@@ -9,7 +9,7 @@ export default async function Home() {
   const cases = await listCases();
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-bold">Tender Replay</h1>
+      <h1 className="text-3xl font-bold">Bid Expert</h1>
       <p className="mt-2 text-slate-600 dark:text-slate-400">
         Run AI blind over a finished tender and its bid. Build the requirement matrix, check the bid, then see how accurate the
         AI was against what really happened: caught, missed, false alarms.

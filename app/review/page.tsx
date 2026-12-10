@@ -63,7 +63,7 @@ export default function ReviewPage() {
           <span className="font-medium">Access code</span>
           <input name="accessCode" type="password" autoComplete="current-password"
             className="mt-1 block w-full max-w-xs rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
-          <span className="text-xs text-slate-500">Ask the Tender Replay team for the code.</span>
+          <span className="text-xs text-slate-500">Ask the Bid Expert team for the code.</span>
         </label>
         <button disabled={busy}
           className="rounded-md bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-50 dark:bg-white dark:text-slate-900">
