@@ -156,7 +156,7 @@ export default function ReviewForm({ codeRequired }: { codeRequired: boolean }) 
             </p>
           )}
         </div>
-        <TrustBadges className="mt-5 border-t border-slate-100 pt-4" />
+        <TrustBadges className="mt-5 border-t border-slate-100 pt-4" codeRequired={codeRequired} />
         {err && <p role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">{err}</p>}
       </form>
 
