@@ -19,7 +19,7 @@ export default function CheckLoader({ elapsed, hasBid }: { elapsed: number; hasB
       <div className="min-w-0">
         <p role="status" aria-live="polite" className="text-lg font-semibold text-brand-900 dark:text-slate-100">{message}</p>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          {elapsed}s · usually 30–90 s · Keep this page open.
+          {elapsed}s · This usually takes 30 to 90 seconds. Please keep this page open.
         </p>
       </div>
     </div>

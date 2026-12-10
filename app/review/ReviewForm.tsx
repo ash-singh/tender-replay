@@ -116,10 +116,10 @@ export default function ReviewForm({ codeRequired }: { codeRequired: boolean }) 
     try {
       const res = await fetch("/api/review", { method: "POST", body: data });
       const body = await res.json();
-      if (!res.ok) setErr(body.error ?? "Review failed");
+      if (!res.ok) setErr(body.error ?? "The check failed. Please try again.");
       else setReview(body);
     } catch {
-      setErr("Could not reach the server");
+      setErr("We could not reach the server. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -130,8 +130,8 @@ export default function ReviewForm({ codeRequired }: { codeRequired: boolean }) 
       <Link href="/" className="no-print text-sm text-brand-700 underline-offset-4 hover:underline">← Home</Link>
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-brand-900">Check your bid</h1>
       <p className="mt-2 max-w-3xl leading-relaxed text-slate-600">
-        Upload the tender as a PDF to get every requirement you must meet, with the page it comes from. Add your draft
-        bid to see what is missing or wrong before you submit. Nothing you upload is stored.
+        Upload the tender as a PDF. You get every requirement you must meet, with the page it comes from. Add your draft
+        bid to see what is missing or wrong before you submit. We keep no copy of your files.
       </p>
 
       <form onSubmit={submit} method="post" action="/api/review" encType="multipart/form-data"
@@ -139,7 +139,7 @@ export default function ReviewForm({ codeRequired }: { codeRequired: boolean }) 
         <fieldset disabled={busy} className="grid gap-5 sm:grid-cols-2">
           <DropZone name="tender" label="Tender (PDF)" required disabled={busy} hint="Word file? Save it as PDF first." />
           <DropZone name="bid" label="Your draft bid (PDF, optional)" disabled={busy} onFile={setHasBid}
-            hint="Without it, you get the tender's requirement checklist only." />
+            hint="Without it, you get the list of requirements only." />
           {codeRequired && (
             <label className="block sm:col-span-2">
               <span className="font-medium">Access code</span>
@@ -152,7 +152,7 @@ export default function ReviewForm({ codeRequired }: { codeRequired: boolean }) 
         <div className="mt-5 flex flex-wrap items-center gap-4">
           <button disabled={busy || !ready}
             className="rounded-md bg-brand-700 px-6 py-2.5 font-semibold text-white shadow-sm hover:bg-brand-800 disabled:opacity-50">
-            {busy ? "Checking…" : hasBid ? "Check my bid" : "Check"}
+            {busy ? "Checking…" : hasBid ? "Check my bid" : "Get the checklist"}
           </button>
           {busy && <CheckLoader elapsed={elapsed} hasBid={hasBid} />}
         </div>
@@ -202,8 +202,8 @@ function Requirements({ requirements, tenderPages, collapsed }: { requirements: 
           {requirements.map((q) => (
             <tr key={q.id} className="border-t border-slate-100 align-top">
               <td className="py-2 pr-3 font-mono text-xs whitespace-nowrap text-slate-500">{q.id}</td>
-              <td className="py-2 pr-3">{q.text}<div className="text-xs text-slate-500">Evidence: {q.evidenceNeeded}</div></td>
-              <td className="py-2 pr-3">{q.category} · {q.consequence === "exclusion" ? "could exclude" : "points"}</td>
+              <td className="py-2 pr-3">{q.text}<div className="text-xs text-slate-500">Proof needed: {q.evidenceNeeded}</div></td>
+              <td className="py-2 pr-3">{q.category} · {q.consequence === "exclusion" ? "could exclude you" : "could cost points"}</td>
               <td className="py-2">{q.sourcePage}</td>
             </tr>
           ))}
@@ -232,8 +232,8 @@ const TONE: Record<Verdict["tone"], string> = {
 };
 
 const SECTIONS = [
-  { key: "exclusion", title: "Could get your bid thrown out", cls: "text-red-700", collapsed: false },
-  { key: "points", title: "Will cost you points", cls: "text-amber-700", collapsed: false },
+  { key: "exclusion", title: "Could get your bid excluded", cls: "text-red-700", collapsed: false },
+  { key: "points", title: "Could cost you points", cls: "text-amber-700", collapsed: false },
   { key: "unverifiable", title: "Could not verify: the page could not be read", cls: "text-slate-600", collapsed: false },
   { key: "notChecked", title: "Not checked", cls: "text-slate-600", collapsed: false },
   { key: "met", title: "Met", cls: "text-emerald-700", collapsed: true },
@@ -326,7 +326,7 @@ function Findings({ review, findings }: { review: Review; findings: Finding[] })
           ))}
         </nav>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-current/10 pt-3">
-          <p className="text-xs text-slate-600">Checked against {findings.length} requirements · bid {review.bidPages} pages. AI can miss things: read the tender too.</p>
+          <p className="text-xs text-slate-600">Checked against {findings.length} requirements in your {review.bidPages}-page bid. AI can miss things, so please read the tender yourself too.</p>
           <button type="button" onClick={() => window.print()}
             className="no-print rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
             Print or save as PDF
