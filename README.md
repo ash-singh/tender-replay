@@ -58,3 +58,6 @@ Limits: 25 MB per file, 300 tender pages, 150 bid pages, 30 bid checks per hour 
 | Case | Requirements | Recall | Precision | Human recall | Hours saved |
 |---|---|---|---|---|---|
 | _fill after runs_ | | | | | |
+
+## License
+MIT. See [LICENSE](LICENSE).
