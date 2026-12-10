@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { NOT_CHECKED, type Finding, type ProblemGroup, type Requirement } from "@/lib/replay/schemas";
 import { summarise, verdict, type IssueGroup, type Verdict } from "@/lib/replay/summary";
 import { checkPdf, fileSize } from "@/lib/replay/upload";
+import { TrustBadges } from "../TrustBadges";
 
-const LABEL: Record<string, [string, string]> = {
-  non_compliant: ["Does not comply", "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300"],
-  missing: ["Missing", "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300"],
-  partial: ["Partly met", "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"],
-  not_checked: ["Not checked", "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"],
-  met: ["Met", "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"],
+const LABEL: Record<string, [string, string, string]> = {
+  non_compliant: ["Does not comply", "bg-red-50 text-red-800 ring-red-200", "✕"],
+  missing: ["Missing", "bg-red-50 text-red-800 ring-red-200", "✕"],
+  partial: ["Partly met", "bg-amber-50 text-amber-800 ring-amber-200", "!"],
+  not_checked: ["Not checked", "bg-slate-100 text-slate-700 ring-slate-200", "?"],
+  met: ["Met", "bg-emerald-50 text-emerald-800 ring-emerald-200", "✓"],
 };
 const kind = (f: Finding) => (f.reason === NOT_CHECKED ? "not_checked" : f.status);
 
@@ -48,11 +49,11 @@ function DropZone({ name, label, hint, required, disabled, onFile }: {
         onDragOver={(e) => { e.preventDefault(); if (!disabled) setOver(true); }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); if (!disabled) take(e.dataTransfer.files); }}
-        className={`mt-1 flex min-h-24 cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed px-4 py-4 text-center text-sm transition-colors [&>span]:pointer-events-none focus-within:ring-2 focus-within:ring-slate-400 ${
-          over ? "border-slate-900 bg-slate-100 dark:border-white dark:bg-slate-800"
+        className={`mt-1 flex min-h-24 cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed px-4 py-4 text-center text-sm transition-colors [&>span]:pointer-events-none focus-within:ring-2 focus-within:ring-brand-200 ${
+          over ? "border-brand-600 bg-brand-50"
           : error ? "border-red-400 dark:border-red-700"
           : file ? "border-emerald-500 bg-emerald-50/50 dark:border-emerald-700 dark:bg-emerald-950/20"
-          : "border-slate-300 hover:border-slate-400 dark:border-slate-700 dark:hover:border-slate-500"
+          : "border-slate-300 bg-slate-50/60 hover:border-brand-500 hover:bg-brand-50/40"
         } ${disabled ? "pointer-events-none opacity-60" : ""}`}>
         <input ref={input} name={name} type="file" accept="application/pdf,.pdf" required={required} className="sr-only"
           onChange={(e) => take(e.currentTarget.files)} />
@@ -63,6 +64,7 @@ function DropZone({ name, label, hint, required, disabled, onFile }: {
           </>
         ) : (
           <>
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="mb-1 h-6 w-6 text-brand-500" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14" /></svg>
             <span className="font-medium">{over ? "Drop it here" : "Drag a PDF here"}</span>
             <span className="text-xs text-slate-500">or <span className="underline">click to browse</span></span>
           </>
@@ -120,15 +122,15 @@ export default function ReviewPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-      <Link href="/" className="text-sm underline">← Home</Link>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight">Check your bid</h1>
-      <p className="mt-2 max-w-3xl text-slate-600 dark:text-slate-400">
+      <Link href="/" className="no-print text-sm text-brand-700 underline-offset-4 hover:underline">← Home</Link>
+      <h1 className="mt-2 text-3xl font-bold tracking-tight text-brand-900">Check your bid</h1>
+      <p className="mt-2 max-w-3xl leading-relaxed text-slate-600">
         Upload the tender as a PDF to get every requirement you must meet, with the page it comes from. Add your draft
         bid to see what is missing or wrong before you submit. Nothing you upload is stored.
       </p>
 
       <form onSubmit={submit} method="post" action="/api/review" encType="multipart/form-data"
-        className="mt-6 rounded-lg border border-slate-200 p-5 dark:border-slate-800">
+        className="no-print mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <fieldset disabled={busy} className="grid gap-5 sm:grid-cols-2">
           <DropZone name="tender" label="Tender (PDF)" required disabled={busy} hint="Word file? Save it as PDF first." />
           <DropZone name="bid" label="Your draft bid (PDF, optional)" disabled={busy} onFile={setHasBid}
@@ -136,22 +138,23 @@ export default function ReviewPage() {
           <label className="block sm:col-span-2">
             <span className="font-medium">Access code</span>
             <input name="accessCode" type="password" autoComplete="current-password"
-              className="mt-1 block w-full max-w-xs rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+              className="mt-1 block w-full max-w-xs rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none" />
             <span className="text-xs text-slate-500">Ask the Bid Expert team for the code.</span>
           </label>
         </fieldset>
         <div className="mt-5 flex flex-wrap items-center gap-4">
           <button disabled={busy || !ready}
-            className="rounded-md bg-slate-900 px-5 py-2.5 font-medium text-white hover:bg-slate-700 disabled:opacity-50 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">
+            className="rounded-md bg-brand-700 px-6 py-2.5 font-semibold text-white shadow-sm hover:bg-brand-800 disabled:opacity-50">
             {busy ? "Checking…" : hasBid ? "Check my bid" : "Check"}
           </button>
           {busy && (
             <p role="status" className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-              <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-slate-900 dark:border-slate-700 dark:border-t-white" />
+              <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-brand-100 border-t-brand-700" />
               Reading the tender{hasBid ? " and checking your bid" : ""}: {elapsed}s. Usually 30–90 s, longer for big tenders. Keep this page open.
             </p>
           )}
         </div>
+        <TrustBadges className="mt-5 border-t border-slate-100 pt-4" />
         {err && <p role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">{err}</p>}
       </form>
 
@@ -173,8 +176,8 @@ function Requirements({ requirements, tenderPages, collapsed }: { requirements: 
         </thead>
         <tbody>
           {requirements.map((q) => (
-            <tr key={q.id} className="border-t border-slate-200 align-top dark:border-slate-800">
-              <td className="py-2 pr-3 font-mono">{q.id}</td>
+            <tr key={q.id} className="border-t border-slate-100 align-top">
+              <td className="py-2 pr-3 font-mono text-xs whitespace-nowrap text-slate-500">{q.id}</td>
               <td className="py-2 pr-3">{q.text}<div className="text-xs text-slate-500">Evidence: {q.evidenceNeeded}</div></td>
               <td className="py-2 pr-3">{q.category} · {q.consequence === "exclusion" ? "could exclude" : "points"}</td>
               <td className="py-2">{q.sourcePage}</td>
@@ -186,43 +189,65 @@ function Requirements({ requirements, tenderPages, collapsed }: { requirements: 
   );
   const heading = `All ${requirements.length} requirements in the tender (${tenderPages} pages)`;
   return collapsed ? (
-    <details className="mt-10 rounded-lg border border-slate-200 p-4 dark:border-slate-800">
+    <details className="mt-10 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <summary className="cursor-pointer font-semibold">{heading}</summary>
       {table}
     </details>
   ) : (
-    <section className="mt-8">
-      <h2 className="text-lg font-semibold">{heading}</h2>
+    <section className="mt-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 className="text-lg font-semibold text-brand-900">{heading}</h2>
       {table}
     </section>
   );
 }
 
 const TONE: Record<Verdict["tone"], string> = {
-  red: "border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200",
-  amber: "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200",
-  green: "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200",
+  red: "border-red-200 border-t-red-600 bg-white text-red-900",
+  amber: "border-amber-200 border-t-amber-500 bg-white text-amber-900",
+  green: "border-emerald-200 border-t-emerald-600 bg-white text-emerald-900",
 };
 
 const SECTIONS = [
-  { key: "exclusion", title: "Could get your bid thrown out", cls: "text-red-700 dark:text-red-400", collapsed: false },
-  { key: "points", title: "Will cost you points", cls: "text-amber-700 dark:text-amber-400", collapsed: false },
-  { key: "notChecked", title: "Not checked", cls: "text-slate-600 dark:text-slate-400", collapsed: false },
-  { key: "met", title: "Met", cls: "text-emerald-700 dark:text-emerald-400", collapsed: true },
+  { key: "exclusion", title: "Could get your bid thrown out", cls: "text-red-700", collapsed: false },
+  { key: "points", title: "Will cost you points", cls: "text-amber-700", collapsed: false },
+  { key: "notChecked", title: "Not checked", cls: "text-slate-600", collapsed: false },
+  { key: "met", title: "Met", cls: "text-emerald-700", collapsed: true },
 ] as const;
 
+const RING: Record<Verdict["tone"], string> = { red: "text-red-600", amber: "text-amber-500", green: "text-emerald-600" };
+
+/** Bid readiness as a ring gauge out of 100. */
+function Readiness({ value, tone }: { value: number; tone: Verdict["tone"] }) {
+  const c = 2 * Math.PI * 34;
+  return (
+    <div className="flex items-center gap-3">
+      <svg viewBox="0 0 80 80" className="h-20 w-20 -rotate-90" aria-hidden="true">
+        <circle cx="40" cy="40" r="34" fill="none" strokeWidth="8" className="stroke-slate-100" />
+        <circle cx="40" cy="40" r="34" fill="none" strokeWidth="8" strokeLinecap="round" stroke="currentColor"
+          strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} className={RING[tone]} />
+      </svg>
+      <div>
+        <p className="text-3xl font-bold tabular-nums text-slate-900">{value}<span className="text-base font-medium text-slate-400">/100</span></p>
+        <p className="text-xs font-medium text-slate-500">Bid readiness</p>
+      </div>
+    </div>
+  );
+}
+
 function FindingCard({ f, q }: { f: Finding; q?: Requirement }) {
-  const [label, cls] = LABEL[kind(f)];
+  const [label, cls, icon] = LABEL[kind(f)];
   return (
     <li className="py-3">
       <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:gap-3">
-        <span className={`mt-0.5 shrink-0 rounded px-2 py-0.5 text-center text-xs font-medium sm:w-28 ${cls}`}>{label}</span>
+        <span className={`mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ring-1 ring-inset sm:w-36 ${cls}`}>
+          <span aria-hidden="true" className="font-bold">{icon}</span>{label}
+        </span>
         <div className="min-w-0 flex-1">
-          <p className="font-medium">{q?.text ?? f.reqId}</p>
-          <p className="text-xs text-slate-500">{f.reqId} · tender p.{q?.sourcePage}</p>
-          <p className="mt-1.5 text-sm text-slate-700 dark:text-slate-300">{f.reason}</p>
+          <p className="font-medium text-slate-900">{q?.text ?? f.reqId}</p>
+          <p className="mt-0.5 text-xs text-slate-500"><span className="font-mono">{f.reqId}</span> · <span className="rounded bg-brand-50 px-1.5 py-0.5 font-medium text-brand-700">Tender p.{q?.sourcePage}</span></p>
+          <p className="mt-2 text-sm leading-relaxed text-slate-700">{f.reason}</p>
           {f.bidEvidence && (
-            <blockquote className="mt-1.5 border-l-2 border-slate-300 pl-3 text-xs text-slate-500 dark:border-slate-700">
+            <blockquote className="mt-2 rounded-r border-l-2 border-brand-200 bg-slate-50 py-1.5 pl-3 pr-2 text-xs text-slate-600">
               Your bid p.{f.bidPage}: “{f.bidEvidence}”
             </blockquote>
           )}
@@ -245,11 +270,11 @@ function Findings({ review, findings }: { review: Review; findings: Finding[] })
   const issues = (key: (typeof SECTIONS)[number]["key"]) => (
     <ul className="mt-2 space-y-3">
       {asIssues(key).map((g) => (
-        <li key={g.findings[0].reqId} className="rounded-lg border border-slate-200 px-4 dark:border-slate-800">
+        <li key={g.findings[0].reqId} className="break-inside-avoid rounded-xl border border-slate-200 bg-white px-5 shadow-sm">
           {g.findings.length > 1 && (
             <p className="pt-3 font-semibold">{g.title} <span className="text-xs font-normal text-slate-500">({g.findings.length} requirements)</span></p>
           )}
-          <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+          <ul className="divide-y divide-slate-100">
             {g.findings.map((f) => <FindingCard key={f.reqId} f={f} q={req.get(f.reqId)} />)}
           </ul>
         </li>
@@ -258,20 +283,30 @@ function Findings({ review, findings }: { review: Review; findings: Finding[] })
   );
   return (
     <section className="mt-8">
-      <div ref={top} className={`scroll-mt-4 rounded-lg border p-5 ${TONE[v.tone]}`}>
-        <p className="text-xs font-medium uppercase tracking-wide opacity-80">Verdict</p>
-        <p className="mt-1 text-2xl font-bold">{v.title}</p>
-        {v.readiness !== null && <p className="mt-1 text-sm">Bid readiness <span className="font-semibold tabular-nums">{v.readiness}/100</span></p>}
-        <nav className="mt-3 flex flex-wrap gap-2 text-sm">
+      <div ref={top} className={`scroll-mt-4 rounded-xl border border-t-4 p-6 shadow-sm ${TONE[v.tone]}`}>
+        <div className="flex flex-wrap items-start justify-between gap-6">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold uppercase tracking-wide opacity-80">Verdict</p>
+            <p className="mt-1 text-2xl font-bold leading-snug">{v.title}</p>
+          </div>
+          {v.readiness !== null && <Readiness value={v.readiness} tone={v.tone} />}
+        </div>
+        <nav className="mt-4 flex flex-wrap gap-2 text-sm">
           {shown.map(({ key, title }) => (
             <a key={key} href={`#${key}`}
               onClick={() => { const el = document.getElementById(key); if (el instanceof HTMLDetailsElement) el.open = true; }}
-              className="rounded-full border border-current/20 bg-white/60 px-3 py-1 hover:bg-white dark:bg-black/20 dark:hover:bg-black/40">
+              className="rounded-full border border-current/20 bg-white px-3 py-1 hover:bg-slate-50">
               {title}: <span className="font-semibold tabular-nums">{summary[key].length}</span>
             </a>
           ))}
         </nav>
-        <p className="mt-3 text-xs opacity-80">Checked against {findings.length} requirements · bid {review.bidPages} pages. AI can miss things: read the tender too.</p>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-current/10 pt-3">
+          <p className="text-xs text-slate-600">Checked against {findings.length} requirements · bid {review.bidPages} pages. AI can miss things: read the tender too.</p>
+          <button type="button" onClick={() => window.print()}
+            className="no-print rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+            Print or save as PDF
+          </button>
+        </div>
       </div>
       {shown.map(({ key, title, cls, collapsed }) =>
         collapsed ? (
@@ -281,7 +316,7 @@ function Findings({ review, findings }: { review: Review; findings: Finding[] })
           </details>
         ) : (
           <div key={key} id={key} className="mt-8 scroll-mt-4">
-            <h3 className={`font-semibold ${cls}`}>{title} ({summary[key].length})</h3>
+            <h3 className={`text-lg font-semibold ${cls}`}>{title} ({summary[key].length})</h3>
             {issues(key)}
           </div>
         ),

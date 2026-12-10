@@ -10,7 +10,7 @@ export function RunButton({ caseId, label = "Run replay" }: { caseId: string; la
     <span className="inline-flex items-center gap-2">
       <button
         disabled={busy}
-        className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-slate-900"
+        className="rounded-md border border-brand-200 bg-white px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-50"
         onClick={async () => {
           setBusy(true); setErr(null);
           const res = await fetch("/api/run", { method: "POST", body: JSON.stringify({ caseId }) });
