@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { NOT_CHECKED, type Finding, type ProblemGroup, type Requirement } from "@/lib/replay/schemas";
 import { summarise, verdict, type IssueGroup, type Verdict } from "@/lib/replay/summary";
+import { checkPdf, fileSize } from "@/lib/replay/upload";
 
 const LABEL: Record<string, [string, string]> = {
   non_compliant: ["Does not comply", "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300"],
@@ -18,9 +19,64 @@ type Review = {
   groups?: ProblemGroup[] | null;
 };
 
-const FILE_INPUT =
-  "mt-1 block w-full rounded-md border border-dashed border-slate-300 p-2 text-sm dark:border-slate-700 " +
-  "file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-medium dark:file:bg-slate-800";
+/** A PDF field you can drop a file on or click to browse. The real file input stays in the form (visually hidden),
+ *  so the form still sends the file the usual way. */
+function DropZone({ name, label, hint, required, disabled, onFile }: {
+  name: string; label: string; hint: string; required?: boolean; disabled?: boolean; onFile?: (has: boolean) => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [over, setOver] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function take(files: FileList | null) {
+    const el = input.current!;
+    const f = files?.[0] ?? null;
+    const problem = f && checkPdf(f);
+    if (!f || problem) {
+      el.value = ""; setFile(null); onFile?.(false); setError(problem ?? null);
+      return;
+    }
+    if (el.files !== files) { const dt = new DataTransfer(); dt.items.add(f); el.files = dt.files; }
+    setFile(f); setError(null); onFile?.(true);
+  }
+
+  return (
+    <div>
+      <span className="font-medium">{label}</span>
+      <label
+        onDragOver={(e) => { e.preventDefault(); if (!disabled) setOver(true); }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => { e.preventDefault(); setOver(false); if (!disabled) take(e.dataTransfer.files); }}
+        className={`mt-1 flex min-h-24 cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed px-4 py-4 text-center text-sm transition-colors [&>span]:pointer-events-none focus-within:ring-2 focus-within:ring-slate-400 ${
+          over ? "border-slate-900 bg-slate-100 dark:border-white dark:bg-slate-800"
+          : error ? "border-red-400 dark:border-red-700"
+          : file ? "border-emerald-500 bg-emerald-50/50 dark:border-emerald-700 dark:bg-emerald-950/20"
+          : "border-slate-300 hover:border-slate-400 dark:border-slate-700 dark:hover:border-slate-500"
+        } ${disabled ? "pointer-events-none opacity-60" : ""}`}>
+        <input ref={input} name={name} type="file" accept="application/pdf,.pdf" required={required} className="sr-only"
+          onChange={(e) => take(e.currentTarget.files)} />
+        {file ? (
+          <>
+            <span className="font-medium break-all">{file.name}</span>
+            <span className="text-xs text-slate-500">{fileSize(file.size)} · drop another PDF or click to replace</span>
+          </>
+        ) : (
+          <>
+            <span className="font-medium">{over ? "Drop it here" : "Drag a PDF here"}</span>
+            <span className="text-xs text-slate-500">or <span className="underline">click to browse</span></span>
+          </>
+        )}
+      </label>
+      {file && !required && (
+        <button type="button" onClick={() => take(null)} className="mt-1 text-xs underline">Remove</button>
+      )}
+      {error
+        ? <p role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">{error}</p>
+        : <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+    </div>
+  );
+}
 
 export default function ReviewPage() {
   const [ready, setReady] = useState(false);
@@ -32,6 +88,13 @@ export default function ReviewPage() {
 
   // Until the page's script runs, a click would submit the form the browser's own way; keep Check off till then.
   useEffect(() => setReady(true), []);
+  // A PDF dropped just beside a drop zone would otherwise open in this tab and throw away the form.
+  useEffect(() => {
+    const stop = (e: DragEvent) => e.preventDefault();
+    window.addEventListener("dragover", stop);
+    window.addEventListener("drop", stop);
+    return () => { window.removeEventListener("dragover", stop); window.removeEventListener("drop", stop); };
+  }, []);
   useEffect(() => {
     if (!busy) return;
     setElapsed(0);
@@ -67,17 +130,9 @@ export default function ReviewPage() {
       <form onSubmit={submit} method="post" action="/api/review" encType="multipart/form-data"
         className="mt-6 rounded-lg border border-slate-200 p-5 dark:border-slate-800">
         <fieldset disabled={busy} className="grid gap-5 sm:grid-cols-2">
-          <label className="block">
-            <span className="font-medium">Tender (PDF)</span>
-            <input name="tender" type="file" accept="application/pdf,.pdf" required className={FILE_INPUT} />
-            <span className="text-xs text-slate-500">Word file? Save it as PDF first.</span>
-          </label>
-          <label className="block">
-            <span className="font-medium">Your draft bid (PDF, optional)</span>
-            <input name="bid" type="file" accept="application/pdf,.pdf" className={FILE_INPUT}
-              onChange={(e) => setHasBid(!!e.currentTarget.files?.length)} />
-            <span className="text-xs text-slate-500">Without it, you get the tender&apos;s requirement checklist only.</span>
-          </label>
+          <DropZone name="tender" label="Tender (PDF)" required disabled={busy} hint="Word file? Save it as PDF first." />
+          <DropZone name="bid" label="Your draft bid (PDF, optional)" disabled={busy} onFile={setHasBid}
+            hint="Without it, you get the tender's requirement checklist only." />
           <label className="block sm:col-span-2">
             <span className="font-medium">Access code</span>
             <input name="accessCode" type="password" autoComplete="current-password"
