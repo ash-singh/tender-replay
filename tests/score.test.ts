@@ -19,6 +19,12 @@ describe("computeScore", () => {
     expect(s.humanRecall).toBe(0.25);
     expect(s.manualHours).toBe(2);
   });
+  it("several flags on one issue count once, not as false alarms", () => {
+    const findings = [f("R-1", "missing"), f("R-2", "missing")];
+    const s = computeScore({ findings, key, matches: [{ issueId: "K-01", reqId: "R-1" }, { issueId: "K-01", reqId: "R-2" }], human: null, pages: 0, aiMinutes: 0 });
+    expect([s.tp, s.fp, s.fn]).toEqual([1, 0, 3]);
+    expect(s.precision).toBe(1);
+  });
   it("handles zero flags", () => {
     const s = computeScore({ findings: [f("R-1", "met")], key, matches: [], human: null, pages: 0, aiMinutes: 0 });
     expect([s.precision, s.recall, s.f1]).toEqual([0, 0, 0]);

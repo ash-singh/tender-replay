@@ -10,20 +10,14 @@ export async function matchIssues(findings: Finding[], reqs: Requirement[], key:
   if (!flags.length || !key.issues.length) return [];
   const out = await callJson({
     model: JUDGE_MODEL,
-    system: `You grade an AI tender reviewer against an answer key. For each known issue, pick the single flagged finding (by reqId) that identifies the same defect in the bid, or omit the issue if no flag identifies it. A flag counts only if it points at the same underlying problem, not merely the same topic. Each reqId may be used for at most one issue.`,
+    system: `You grade an AI tender reviewer against an answer key. For each flagged finding, return the id of the known issue it identifies, or omit the flag if it matches none. A flag counts only if it points at the same underlying defect in the bid, not merely the same topic. Several flags may map to the same issue; each flag maps to at most one issue.`,
     user: `<known_issues>\n${JSON.stringify(key.issues, null, 1)}\n</known_issues>\n<flags>\n${JSON.stringify(flags, null, 1)}\n</flags>`,
     schema: z.object({ matches: z.array(Match) }),
   });
-  return dedupe(out.matches, new Set(key.issues.map((i) => i.id)), new Set(flags.map((f) => f.reqId)));
-}
-
-function dedupe(ms: Match[], issueIds: Set<string>, reqIds: Set<string>): Match[] {
-  const usedI = new Set<string>(), usedR = new Set<string>();
-  return ms.filter((m) => {
-    if (!issueIds.has(m.issueId) || !reqIds.has(m.reqId) || usedI.has(m.issueId) || usedR.has(m.reqId)) return false;
-    usedI.add(m.issueId); usedR.add(m.reqId);
-    return true;
-  });
+  const issueIds = new Set(key.issues.map((i) => i.id)), reqIds = new Set(flags.map((f) => f.reqId));
+  const usedR = new Set<string>();
+  // many flags -> one issue allowed; each flag at most once
+  return out.matches.filter((m) => issueIds.has(m.issueId) && reqIds.has(m.reqId) && !usedR.has(m.reqId) && usedR.add(m.reqId));
 }
 
 const ratio = (a: number, b: number) => (b === 0 ? 0 : a / b);
@@ -38,7 +32,7 @@ export function computeScore(args: {
   const flags = findings.filter(isFlag).map((f) => f.reqId);
   const matchedReqs = new Set(matches.map((m) => m.reqId));
   const caughtIds = new Set(matches.map((m) => m.issueId));
-  const tp = caughtIds.size;
+  const tp = caughtIds.size; // issues with >=1 matching flag
   const fn = key.issues.length - tp;
   const falseAlarms = flags.filter((r) => !matchedReqs.has(r));
   const fp = falseAlarms.length;
