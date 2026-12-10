@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { handleReview, hourlyLimiter } from "../lib/replay/review";
+import { accessCodeRequired, handleReview, hourlyLimiter } from "../lib/replay/review";
 import { handleRun } from "../lib/replay/run";
 import { fakeLlm, upload } from "./helpers";
 
 /** Deployed, the app has no login: a shared access code is what stops strangers spending the API credit. */
-async function review(code: string | null, access: { code?: string; production: boolean }) {
+async function review(code: string | null, access: { code?: string; production: boolean; required?: boolean }) {
   const req = upload({ tender: "tender.pdf" });
   const form = await req.formData();
   if (code !== null) form.append("accessCode", code);
@@ -53,9 +53,32 @@ describe("access code", () => {
     expect(r.calls).toHaveLength(0);
   });
 
+  it("can be switched off: no code needed, even in production with a code set", async () => {
+    const r = await review(null, { ...prod, required: false });
+    expect(r.status).toBe(200);
+  });
+
+  it("switched off, reviews work in production even with no code configured", async () => {
+    const r = await review(null, { code: undefined, production: true, required: false });
+    expect(r.status).toBe(200);
+  });
+
   it("needs no code locally when none is configured", async () => {
     const r = await review(null, { code: undefined, production: false });
     expect(r.status).toBe(200);
+  });
+});
+
+describe("access code switch (env ACCESS_CODE_REQUIRED)", () => {
+  it("is on unless explicitly turned off", () => {
+    expect(accessCodeRequired(undefined)).toBe(true);
+    expect(accessCodeRequired("")).toBe(true);
+    expect(accessCodeRequired("true")).toBe(true);
+    expect(accessCodeRequired("yes")).toBe(true);
+    expect(accessCodeRequired("false")).toBe(false);
+    expect(accessCodeRequired(" FALSE ")).toBe(false);
+    expect(accessCodeRequired("off")).toBe(false);
+    expect(accessCodeRequired("0")).toBe(false);
   });
 });
 

@@ -19,7 +19,7 @@ describe("product name", () => {
     expect(read("case/[id]/page.tsx")).toContain('title: "How accurate the AI was"');
   });
   it("results show the verdict, not a second count line under it", () => {
-    const page = readFileSync(path.join(APP, "review/page.tsx"), "utf8");
+    const page = readFileSync(path.join(APP, "review/ReviewForm.tsx"), "utf8");
     expect(page).not.toContain("{headline(summary)}");
     expect(page).toContain("{title} ({summary[key].length})");
   });

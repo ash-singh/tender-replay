@@ -28,7 +28,7 @@ describe("fileSize", () => {
 });
 
 describe("bid check form", () => {
-  const page = readFileSync(path.join(__dirname, "..", "app", "review", "page.tsx"), "utf8");
+  const page = readFileSync(path.join(__dirname, "..", "app", "review", "ReviewForm.tsx"), "utf8");
   it("lets you drop a PDF on the tender and bid fields", () => {
     expect(page).toContain("onDrop=");
     expect(page).toMatch(/<DropZone[^>]*name="tender"/);

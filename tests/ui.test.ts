@@ -5,7 +5,11 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(path.join(__dirname, "..", "app", p), "utf8");
 
 describe("bid check form", () => {
-  const page = read("review/page.tsx");
+  const page = read("review/ReviewForm.tsx");
+  it("shows the access code field only when the server requires one", () => {
+    expect(read("review/page.tsx")).toMatch(/codeRequired=\{accessCodeRequired\(/);
+    expect(page).toMatch(/\{codeRequired && \(/);
+  });
   it("never puts the access code in the URL, even before the page's script has loaded", () => {
     // A form with no method submits as GET, so a click before hydration put ?accessCode=… in the URL.
     expect(page).toMatch(/<form[^>]*method="post"/);
@@ -20,7 +24,7 @@ describe("bid check form", () => {
 });
 
 describe("results", () => {
-  const page = read("review/page.tsx");
+  const page = read("review/ReviewForm.tsx");
   it("folds away what needs no action: met requirements and the full requirement list", () => {
     expect(page).toContain("<details");
     expect(page).toMatch(/collapsed: true/);

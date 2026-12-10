@@ -30,12 +30,23 @@ class Rejection extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
 
-/** No login, so when deployed a shared access code (env ACCESS_CODE) is what stops strangers spending the
- *  API credit. Deployed without one, reviews are refused (fail closed). Locally with none set, no code is needed. */
-type Access = { code?: string; production: boolean };
-const envAccess = (): Access => ({ code: process.env.ACCESS_CODE || undefined, production: process.env.NODE_ENV === "production" });
+/** Feature switch for the access code (env ACCESS_CODE_REQUIRED). On unless explicitly set to false/off/0,
+ *  so a typo or a missing variable keeps the gate closed. */
+export function accessCodeRequired(value = process.env.ACCESS_CODE_REQUIRED): boolean {
+  return !["false", "off", "0", "no"].includes((value ?? "").trim().toLowerCase());
+}
 
-function checkAccess(given: FormDataEntryValue | null, { code, production }: Access) {
+/** No login, so when deployed a shared access code (env ACCESS_CODE) is what stops strangers spending the
+ *  API credit. Deployed without one, reviews are refused (fail closed). Locally with none set, no code is needed.
+ *  With the switch off, anyone can run a review; the hourly cap is then the only limit on spend. */
+type Access = { code?: string; production: boolean; required?: boolean };
+const envAccess = (): Access => ({
+  code: process.env.ACCESS_CODE || undefined, production: process.env.NODE_ENV === "production",
+  required: accessCodeRequired(),
+});
+
+function checkAccess(given: FormDataEntryValue | null, { code, production, required = true }: Access) {
+  if (!required) return;
   if (!code) {
     if (production) throw new Rejection(503, "Reviews are not set up on this server yet.");
     return;

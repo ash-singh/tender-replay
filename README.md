@@ -8,7 +8,7 @@
 
 Bid readiness is computed in code, never by the AI: `round(100 × (met + 0.5 × partial) / checked)`, capped at 49 while any issue could exclude you. The draft bid is optional; with the tender alone you get its requirement checklist.
 
-Live: https://web-production-ccbdc29d.up.railway.app (checking a bid needs the team's access code; ask the team for it).
+Live: https://web-production-ccbdc29d.up.railway.app (if the access code is switched on, ask the team for it).
 
 > The code still says "replay" internally (repo, package, `lib/replay/`, Railway project), after the product's earlier name, Tender Replay.
 
@@ -38,7 +38,7 @@ Committed `results/*.json` let the UI show "How accurate the AI was" without an 
 ## Deploy (Railway)
 Runs as one long-lived Node server (`npm run build`, then `npm start`), which the upload limits, the in-memory hourly cap and the disk cache rely on. Not suited to Vercel as is: 4.5 MB request limit, read-only disk, in-memory cap not shared between instances.
 1. New project → Deploy from GitHub repo → `ash-singh/tender-replay`.
-2. Variables: `ANTHROPIC_API_KEY`, and `ACCESS_CODE` (a long shared code; bid checks are refused without it).
+2. Variables: `ANTHROPIC_API_KEY`, and `ACCESS_CODE` (a long shared code; bid checks are refused without it). To switch the code off, set `ACCESS_CODE_REQUIRED=false`: the field disappears and anyone can run a check, so the hourly cap of 30 checks is then the only limit on spend. Remove the variable (or set it to `true`) to switch the code back on.
 3. Settings → Networking → Generate domain.
 Set a spend limit in the Claude Console too. "Run replay" (the accuracy run) is off on the hosted app; run it locally.
 
