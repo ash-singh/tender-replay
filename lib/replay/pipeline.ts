@@ -43,7 +43,7 @@ export async function runCase(
   const meta: CaseMeta = await readJson(path.join(dir, "meta.json"));
   const t0 = Date.now();
   const tender = await loadPages(findDoc(dir, "tender"), ocr);
-  const bid = await loadPages(findDoc(dir, "bid"), ocr);
+  const bid = await loadPages(findDoc(dir, "bid"), ocr, true);
   log(`Loaded tender (${tender.length} p) + bid (${bid.length} p)`);
 
   // BLIND phase: no answer key in scope.

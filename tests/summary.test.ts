@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { headline, summarise } from "../lib/replay/summary";
-import { NOT_CHECKED, type Finding, type Requirement } from "../lib/replay/schemas";
+import { countCauses, headline, summarise } from "../lib/replay/summary";
+import { CANNOT_CHECK, NOT_CHECKED, type Finding, type Requirement } from "../lib/replay/schemas";
 
 const req = (id: string, consequence: Requirement["consequence"]): Requirement =>
   ({ id, text: id, category: "eligibility", consequence, sourcePage: 1, evidenceNeeded: "" });
@@ -41,5 +41,21 @@ describe("headline", () => {
     expect(headline(summarise(requirements, findings))).toBe("2 could exclude you · 1 cost points");
     expect(headline(summarise(requirements, [fnd("R-5", "met"), fnd("R-4", "missing", NOT_CHECKED)])))
       .toBe("No problems found in your bid");
+  });
+});
+
+describe("root causes", () => {
+  const groups = [{ cause: "Signatory not covered by the power of attorney", reqIds: ["R-1", "R-2"] }];
+  it("counts findings that share a cause once", () => {
+    expect(countCauses([fnd("R-1", "missing"), fnd("R-2", "missing"), fnd("R-3", "missing")], groups)).toBe(2);
+  });
+  it("leads the headline with problems to fix when there are groups", () => {
+    expect(headline(summarise(requirements, findings), groups))
+      .toBe("2 problems to fix, affecting 3 requirements (2 could exclude you · 1 cost points)");
+  });
+  it("puts what cannot be checked from the bid with not checked, not with unreadable pages", () => {
+    const s = summarise(requirements, [fnd("R-1", "unverifiable", `${CANNOT_CHECK}: submitted via the portal`)]);
+    expect(s.notChecked.map((f) => f.reqId)).toEqual(["R-1"]);
+    expect(s.unverifiable).toEqual([]);
   });
 });

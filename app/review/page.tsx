@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { NOT_CHECKED, type CauseGroup, type Finding, type Requirement } from "@/lib/replay/schemas";
-import { headline, summarise, type Summary } from "@/lib/replay/summary";
+import { isCannotCheck, NOT_CHECKED, type CauseGroup, type Finding, type Requirement } from "@/lib/replay/schemas";
+import { countCauses, headline, summarise, type Summary } from "@/lib/replay/summary";
 
 const LABEL: Record<string, [string, string]> = {
   non_compliant: ["Does not comply", "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300"],
@@ -10,11 +10,12 @@ const LABEL: Record<string, [string, string]> = {
   partial: ["Partly met", "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"],
   unverifiable: ["Cannot verify (page illegible)", "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"],
   not_checked: ["Not checked", "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"],
+  cannot_check: ["Can't check from the bid", "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"],
   met: ["Met", "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"],
 };
-const kind = (f: Finding) => (f.reason === NOT_CHECKED ? "not_checked" : f.status);
+const kind = (f: Finding) => (f.reason === NOT_CHECKED ? "not_checked" : isCannotCheck(f) ? "cannot_check" : f.status);
 
-type OcrNote = { read: number; skipped: number[]; failed: number[] };
+type OcrNote = { read: number; skipped: number[]; failed: number[]; marked?: number };
 type Review = {
   tenderPages: number; bidPages: number | null; requirements: Requirement[]; findings: Finding[] | null;
   groups?: CauseGroup[]; ocr?: { tender: OcrNote; bid: OcrNote | null };
@@ -107,7 +108,7 @@ const SECTIONS: { key: keyof Summary; title: string; cls: string }[] = [
   { key: "exclusion", title: "Could get your bid thrown out", cls: "text-red-700 dark:text-red-400" },
   { key: "points", title: "Will cost you points", cls: "text-amber-700 dark:text-amber-400" },
   { key: "unverifiable", title: "Could not verify: the page could not be read", cls: "text-slate-600 dark:text-slate-400" },
-  { key: "notChecked", title: "Not checked", cls: "text-slate-600 dark:text-slate-400" },
+  { key: "notChecked", title: "Not checked or can't be checked from the bid", cls: "text-slate-600 dark:text-slate-400" },
   { key: "met", title: "Met", cls: "text-emerald-700 dark:text-emerald-400" },
 ];
 
@@ -115,36 +116,68 @@ function Findings({ review, findings }: { review: Review; findings: Finding[] })
   const req = new Map(review.requirements.map((q) => [q.id, q]));
   const summary = summarise(review.requirements, findings);
   const groups = review.groups ?? [];
-  const groupOf = new Map(groups.flatMap((g) => g.reqIds.map((id) => [id, g] as const)));
+  const causes = countCauses([...summary.exclusion, ...summary.points], groups);
   return (
     <section className="mt-8">
-      <h2 className="text-lg font-semibold">{headline(summary)}</h2>
+      <h2 className="text-lg font-semibold">{headline(summary, groups)}</h2>
       <p className="text-sm text-slate-500">Checked against {findings.length} requirements · bid {review.bidPages} pages. AI can miss things: read the tender too.</p>
       {groups.length > 0 && (
         <div className="mt-4 rounded-md border border-slate-200 p-3 text-sm dark:border-slate-800">
-          <div className="font-medium">One cause, several requirements: fix each of these once</div>
+          <div className="font-medium">{causes} distinct problem{causes === 1 ? "" : "s"}. These causes affect several requirements each: fix each once</div>
           <ul className="mt-1 list-disc pl-5">
             {groups.map((g) => <li key={g.reqIds.join()}>{g.cause} <span className="text-xs text-slate-500">({g.reqIds.join(", ")})</span></li>)}
           </ul>
         </div>
       )}
-      {SECTIONS.filter(({ key }) => summary[key].length > 0).map(({ key, title, cls }) => (
+      {SECTIONS.filter(({ key }) => summary[key].length > 0).map(({ key, title, cls }) => {
+        const rows = foldByCause(summary[key], key === "met" || key === "notChecked" ? [] : groups);
+        const n = summary[key].length;
+        return (
         <div key={key} className="mt-6">
-          <h3 className={`font-semibold ${cls}`}>{title} ({summary[key].length})</h3>
+          <h3 className={`font-semibold ${cls}`}>{title} ({rows.length === n ? n : `${rows.length} problems, ${n} requirements`})</h3>
           <div className="mt-2 overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left text-xs uppercase text-slate-500">
                 <tr><th className="py-2 pr-3">Status</th><th className="pr-3">Requirement</th><th>Why</th></tr>
               </thead>
               <tbody>
-                {summary[key].map((f) => {
+                {rows.map((row) => {
+                  if ("cause" in row) {
+                    const [label, cls] = LABEL[kind(row.findings[0])];
+                    return (
+                      <tr key={row.findings.map((f) => f.reqId).join()} className="border-t border-slate-200 align-top dark:border-slate-800">
+                        <td className="py-2 pr-3 whitespace-nowrap"><span className={`rounded px-2 py-0.5 text-xs ${cls}`}>{label}</span></td>
+                        <td className="py-2 pr-3">
+                          <div className="font-medium">One cause, {row.findings.length} requirements</div>
+                          <div className="text-xs text-slate-500">{row.findings.map((f) => f.reqId).join(", ")}</div>
+                        </td>
+                        <td className="py-2">{row.cause}
+                          <details className="mt-1 text-xs text-slate-500">
+                            <summary className="cursor-pointer">Show each requirement</summary>
+                            <ul className="mt-1 space-y-2">
+                              {row.findings.map((f) => {
+                                const q = req.get(f.reqId);
+                                return (
+                                  <li key={f.reqId}>
+                                    <span className="font-mono">{f.reqId}</span> (tender p.{q?.sourcePage}): {q?.text}
+                                    <div>{f.reason}{f.bidEvidence && <> · Your bid p.{f.bidPage}: “{f.bidEvidence}”</>}</div>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </details>
+                        </td>
+                      </tr>
+                    );
+                  }
+                  const f = row;
                   const q = req.get(f.reqId);
                   const [label, cls] = LABEL[kind(f)];
                   return (
                     <tr key={f.reqId} className="border-t border-slate-200 align-top dark:border-slate-800">
                       <td className="py-2 pr-3 whitespace-nowrap"><span className={`rounded px-2 py-0.5 text-xs ${cls}`}>{label}</span></td>
                       <td className="py-2 pr-3">{q?.text}<div className="text-xs text-slate-500">{f.reqId} · tender p.{q?.sourcePage}</div></td>
-                      <td className="py-2">{f.reason}{groupOf.has(f.reqId) && <div className="text-xs text-slate-500">Same cause: {groupOf.get(f.reqId)!.cause}</div>}{f.bidEvidence && <div className="text-xs text-slate-500">Your bid p.{f.bidPage}: “{f.bidEvidence}”</div>}</td>
+                      <td className="py-2">{f.reason}{f.bidEvidence && <div className="text-xs text-slate-500">Your bid p.{f.bidPage}: “{f.bidEvidence}”</div>}</td>
                     </tr>
                   );
                 })}
@@ -152,7 +185,8 @@ function Findings({ review, findings }: { review: Review; findings: Finding[] })
             </table>
           </div>
         </div>
-      ))}
+        );
+      })}
     </section>
   );
 }
@@ -164,6 +198,7 @@ function OcrNotes({ ocr }: { ocr: { tender: OcrNote; bid: OcrNote | null } }) {
     if (n.read) out.push(`${n.read} scanned page${n.read === 1 ? "" : "s"} of the ${label} read with OCR; check names, dates and figures on them against the original.`);
     if (n.skipped.length) out.push(`${n.skipped.length} scanned page${n.skipped.length === 1 ? "" : "s"} of the ${label} not read (limit reached): p.${n.skipped.join(", ")}.`);
     if (n.failed.length) out.push(`Scanned page${n.failed.length === 1 ? "" : "s"} of the ${label} could not be read: p.${n.failed.join(", ")}.`);
+    if (n.marked) out.push(`${n.marked} page${n.marked === 1 ? "" : "s"} of the ${label} with a pasted signature or stamp checked visually.`);
     return out;
   });
   if (!lines.length) return null;
@@ -172,4 +207,22 @@ function OcrNotes({ ocr }: { ocr: { tender: OcrNote; bid: OcrNote | null } }) {
       {lines.map((l) => <p key={l}>{l}</p>)}
     </div>
   );
+}
+/** Rows for one section: findings sharing a root cause fold into one row (where the first of them stands). */
+type Row = Finding | { cause: string; findings: Finding[] };
+function foldByCause(findings: Finding[], groups: CauseGroup[]): Row[] {
+  const groupOf = new Map(groups.flatMap((g) => g.reqIds.map((id) => [id, g] as const)));
+  const rows: Row[] = [];
+  const open = new Map<CauseGroup, { cause: string; findings: Finding[] }>();
+  for (const f of findings) {
+    const g = groupOf.get(f.reqId);
+    if (!g) { rows.push(f); continue; }
+    const row = open.get(g);
+    if (row) { row.findings.push(f); continue; }
+    const fresh = { cause: g.cause, findings: [f] };
+    open.set(g, fresh);
+    rows.push(fresh);
+  }
+  // A cause with one requirement in this section is just that requirement.
+  return rows.map((r) => ("cause" in r && r.findings.length === 1 ? r.findings[0] : r));
 }

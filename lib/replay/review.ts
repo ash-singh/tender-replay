@@ -45,17 +45,17 @@ function checkAccess(given: FormDataEntryValue | null, { code, production }: Acc
   if (a.length !== b.length || !timingSafeEqual(a, b)) throw new Rejection(401, "Enter the access code you were given.");
 }
 
-async function readPdf(file: File, label: string, maxBytes: number, maxPages: number): Promise<ParsedPdf> {
+async function readPdf(file: File, label: string, maxBytes: number, maxPages: number, signatures = false): Promise<ParsedPdf> {
   if (file.size > maxBytes) throw new Rejection(413, `The ${label} is over ${Math.round(maxBytes / 1024 / 1024)} MB.`);
-  return parseUpload(new Uint8Array(await file.arrayBuffer()), label, maxPages);
+  return parseUpload(new Uint8Array(await file.arrayBuffer()), label, maxPages, signatures);
 }
 
 /** The checks every tender or bid goes through. Reads the text layer and finds scanned pages; calls no Claude. */
-async function parseUpload(bytes: Uint8Array, label: string, maxPages: number): Promise<ParsedPdf> {
+async function parseUpload(bytes: Uint8Array, label: string, maxPages: number, signatures: boolean): Promise<ParsedPdf> {
   if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") throw new Rejection(415, `The ${label} must be a PDF file.`);
   let parsed: ParsedPdf;
   try {
-    parsed = await parsePdf(bytes);
+    parsed = await parsePdf(bytes, { signatures });
   } catch {
     throw new Rejection(422, `The ${label} PDF could not be read. Try saving it as PDF again.`);
   }
@@ -68,8 +68,8 @@ async function parseUpload(bytes: Uint8Array, label: string, maxPages: number): 
 }
 
 /** What the bidder is told about scanned pages: how many were read, and which could not be. */
-export type OcrNote = { read: number; skipped: number[]; failed: number[] };
-const note = (r: OcrReport): OcrNote => ({ read: r.read.length, skipped: r.skipped, failed: r.failed });
+export type OcrNote = { read: number; skipped: number[]; failed: number[]; marked: number };
+const note = (r: OcrReport): OcrNote => ({ read: r.read.length, skipped: r.skipped, failed: r.failed, marked: r.marked.length });
 
 /** End-user review: tender PDF + optional draft bid PDF. Blind phase only, in memory; stores nothing.
  *  Every rejection happens before any Claude call. */
@@ -89,7 +89,7 @@ export async function handleReview(
     const bidFile = form.get("bid");
     const tenderPdf = await readPdf(tenderFile, "tender", lim.maxBytes, lim.maxTenderPages);
     const bidPdf = bidFile instanceof File && bidFile.size > 0
-      ? await readPdf(bidFile, "draft bid", lim.maxBytes, lim.maxBidPages) : null;
+      ? await readPdf(bidFile, "draft bid", lim.maxBytes, lim.maxBidPages, true) : null;
     if (!limiter.take()) throw new Rejection(429, "Too many reviews this hour. Try again later.");
     // Claude calls start here: OCR of scanned pages (both documents at once), then extract and check.
     const ocrOpts = { maxPages: lim.maxOcrPages };

@@ -47,6 +47,12 @@ export type CauseGroup = z.infer<typeof CauseGroup>;
 /** Reason given when the model returned no finding for a requirement: unknown, not a defect in the bid. */
 export const NOT_CHECKED = "Not checked: the checker returned no result for this requirement";
 
+/** Prefix for an "unverifiable" finding when no bid page was unreadable: it cannot be told from the bid at all
+ *  (an evaluation outcome, the submission channel), which is not an illegible scan. */
+export const CANNOT_CHECK = "Cannot be checked from the bid";
+export const isCannotCheck = (f: { status: string; reason: string }) =>
+  f.status === "unverifiable" && f.reason.startsWith(CANNOT_CHECK);
+
 export const Issue = z.object({
   id: z.string(), // "K-01"
   description: z.string(),

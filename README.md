@@ -15,6 +15,8 @@ Structured output uses the Claude API's `output_config.format` with zod schemas 
 ## Scanned pages (OCR)
 A page with under 50 letters of text (page-number stamps ignored) but an image, or many drawn paths, is treated as a scan. Each one is sent on its own, as a one-page PDF, to Claude Sonnet 5.5 for a verbatim transcription that also marks `[signature present]`, `[signature line empty]`, `[stamp/seal present]` and handwriting. Up to 4 at a time and at most 80 per document; the text is tagged `[OCR page N]` and keeps its page number. Pages over the cap, or whose OCR fails, are marked unreadable, and requirements whose evidence is on them come back as "Cannot verify (page illegible)", never as missing. Uploads are OCR'd only after the access code and hourly cap pass; replay runs cache OCR in `.cache/`.
 
+Bid pages that have their own text, a signature block ("Signature", "Name:", "signed"…) and an image are also shown to Claude, which reports only signature, empty-signature-line and stamp markers (at most 60 pages; never the tender). The page keeps its text and gets a `[Visual check of page N]` line, so a signature pasted as an image is no longer reported as missing.
+
 Check what a PDF gives: `npx tsx --env-file=.env.local scripts/ocr-check.ts <file.pdf>` (add `--dry` to list scanned pages without calling Claude).
 
 ## Run
