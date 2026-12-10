@@ -1,7 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { callClaude, type CallJson } from "./llm";
 import { pdfBytesToPages } from "./ingest";
-import { fetchPdf, LinkError, type FetchDeps } from "./fetch-pdf";
 import { runBlind } from "./pipeline";
 import type { Page } from "./schemas";
 
@@ -49,7 +48,7 @@ async function readPdf(file: File, label: string, maxBytes: number, maxPages: nu
   return bytesToPages(new Uint8Array(await file.arrayBuffer()), label, maxPages);
 }
 
-/** The checks every tender or bid goes through, however its bytes arrived. */
+/** The checks every tender or bid goes through. */
 async function bytesToPages(bytes: Uint8Array, label: string, maxPages: number): Promise<Page[]> {
   if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") throw new Rejection(415, `The ${label} must be a PDF file.`);
   let pages: Page[];
@@ -69,33 +68,26 @@ async function bytesToPages(bytes: Uint8Array, label: string, maxPages: number):
  *  Every rejection happens before any Claude call. */
 export async function handleReview(
   req: Request,
-  { llm = callClaude, limiter = appLimiter, limits = {}, access = envAccess(), fetchDeps = {} }: {
+  { llm = callClaude, limiter = appLimiter, limits = {}, access = envAccess() }: {
     llm?: CallJson; limiter?: { take(): boolean }; limits?: Partial<typeof LIMITS>; access?: Access;
-    fetchDeps?: FetchDeps;
   } = {},
 ): Promise<Response> {
   const lim = { ...LIMITS, ...limits };
   try {
     const form = await req.formData();
     checkAccess(form.get("accessCode"), access);
-    // Order: access → input shape → fetch/read → limiter → Claude. A blank link is no link.
-    const fileField = form.get("tender");
-    const tenderFile = fileField instanceof File && fileField.size > 0 ? fileField : null;
-    const urlField = form.get("tenderUrl");
-    const tenderUrl = typeof urlField === "string" ? urlField.trim() : "";
-    if (tenderFile && tenderUrl) throw new Rejection(400, "Give the tender as a file or a link, not both.");
-    if (!tenderFile && !tenderUrl) throw new Rejection(400, "Upload the tender as a PDF or paste a link to it.");
+    // Order: access → read → limiter → Claude.
+    const tenderFile = form.get("tender");
+    if (!(tenderFile instanceof File) || tenderFile.size === 0) throw new Rejection(400, "Upload the tender as a PDF.");
     const bidFile = form.get("bid");
-    const tender = tenderFile
-      ? await readPdf(tenderFile, "tender", lim.maxBytes, lim.maxTenderPages)
-      : await bytesToPages(await fetchPdf(tenderUrl, { maxBytes: lim.maxBytes, ...fetchDeps }), "tender", lim.maxTenderPages);
+    const tender = await readPdf(tenderFile, "tender", lim.maxBytes, lim.maxTenderPages);
     const bid = bidFile instanceof File && bidFile.size > 0
       ? await readPdf(bidFile, "draft bid", lim.maxBytes, lim.maxBidPages) : null;
     if (!limiter.take()) throw new Rejection(429, "Too many reviews this hour. Try again later.");
     const { requirements, findings } = await runBlind(tender, bid, llm);
     return Response.json({ tenderPages: tender.length, bidPages: bid?.length ?? null, requirements, findings });
   } catch (e) {
-    if (e instanceof Rejection || e instanceof LinkError) return Response.json({ error: e.message }, { status: e.status });
+    if (e instanceof Rejection) return Response.json({ error: e.message }, { status: e.status });
     console.error("review failed", e);
     return Response.json({ error: "The review failed. Try again." }, { status: 502 });
   }

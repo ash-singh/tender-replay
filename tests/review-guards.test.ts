@@ -21,6 +21,16 @@ describe("review upload guards", () => {
     expect(r.error).toMatch(/tender/i);
   });
 
+  it("does not accept the tender as a link: asks for an upload and fetches nothing", async () => {
+    const form = new FormData();
+    form.append("tenderUrl", "https://example.com/tender.pdf");
+    const { llm, calls } = fakeLlm();
+    const res = await handleReview(new Request("http://localhost/api/review", { method: "POST", body: form }), { llm });
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe("Upload the tender as a PDF.");
+    expect(calls).toHaveLength(0);
+  });
+
   it("rejects a file that is not a PDF, whatever its name says", async () => {
     const r = await rejected(uploadRaw([{ field: "tender", bytes: "PK\u0003\u0004 word file", name: "tender.pdf" }]));
     expect(r.status).toBe(415);
