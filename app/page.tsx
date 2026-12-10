@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { listCases } from "@/lib/replay/cases";
 import { replayEnabled } from "@/lib/replay/run";
+import { accessCodeRequired } from "@/lib/replay/review";
 import { RunButton } from "./RunButton";
 import { TrustBadges } from "./TrustBadges";
 
@@ -45,7 +46,7 @@ export default async function Home() {
               </Link>
             )}
           </div>
-          <TrustBadges className="mt-8" />
+          <TrustBadges className="mt-8" codeRequired={accessCodeRequired()} />
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/visuals/hero.jpg" alt="" aria-hidden="true" width={1200} height={984}

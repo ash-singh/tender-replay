@@ -23,6 +23,14 @@ describe("bid check form", () => {
   });
 });
 
+describe("trust badges", () => {
+  it("claim 'Access by code only' only when the access code is on", () => {
+    expect(read("TrustBadges.tsx")).toMatch(/codeRequired/);
+    expect(read("page.tsx")).toMatch(/<TrustBadges[^>]*codeRequired=\{accessCodeRequired\(\)\}/);
+    expect(read("review/ReviewForm.tsx")).toMatch(/<TrustBadges[^>]*codeRequired=\{codeRequired\}/);
+  });
+});
+
 describe("results", () => {
   const page = read("review/ReviewForm.tsx");
   it("folds away what needs no action: met requirements and the full requirement list", () => {
