@@ -1,0 +1,1 @@
+{ "caseId": "mini", "issues": [ { "id": "K-01", "description": "SECRET-KEY-TEXT public liability cover below the minimum", "tenderPage": 2, "severity": "exclusion" } ] }

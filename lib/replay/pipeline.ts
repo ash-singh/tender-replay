@@ -5,6 +5,7 @@ import { loadPages } from "./ingest";
 import { extractRequirements } from "./extract";
 import { checkBid } from "./check";
 import { computeScore, matchIssues } from "./score";
+import { callJson, type CallJson } from "./llm";
 import { AnswerKey, HumanReview, type CaseMeta, type RunResult } from "./schemas";
 
 export const CASES_DIR = path.join(process.cwd(), "data", "cases");
@@ -19,8 +20,13 @@ function findDoc(dir: string, base: string): string {
 }
 const readJson = async (p: string) => JSON.parse(await readFile(p, "utf8"));
 
-export async function runCase(caseId: string, log: (s: string) => void = console.log): Promise<RunResult> {
-  const dir = path.join(CASES_DIR, caseId);
+export type RunOptions = { llm?: CallJson; casesDir?: string; resultsDir?: string };
+
+export async function runCase(
+  caseId: string, log: (s: string) => void = console.log,
+  { llm = callJson, casesDir = CASES_DIR, resultsDir = RESULTS_DIR }: RunOptions = {},
+): Promise<RunResult> {
+  const dir = path.join(casesDir, caseId);
   const meta: CaseMeta = await readJson(path.join(dir, "meta.json"));
   const t0 = Date.now();
   const tender = await loadPages(findDoc(dir, "tender"));
@@ -28,9 +34,9 @@ export async function runCase(caseId: string, log: (s: string) => void = console
   log(`Loaded tender (${tender.length} p) + bid (${bid.length} p)`);
 
   // BLIND phase: no answer key in scope.
-  const requirements = await extractRequirements(tender);
+  const requirements = await extractRequirements(tender, llm);
   log(`Extracted ${requirements.length} requirements`);
-  const findings = await checkBid(requirements, bid);
+  const findings = await checkBid(requirements, bid, llm);
   log(`Checked bid: ${findings.filter((f) => f.status !== "met").length} flags`);
   const aiMinutes = (Date.now() - t0) / 60000;
 
@@ -38,7 +44,7 @@ export async function runCase(caseId: string, log: (s: string) => void = console
   const answerKey = AnswerKey.parse(await readJson(path.join(dir, "answer_key.json")));
   const hrPath = path.join(dir, "human_review.json");
   const humanReview = existsSync(hrPath) ? HumanReview.parse(await readJson(hrPath)) : null;
-  const matches = await matchIssues(findings, requirements, answerKey);
+  const matches = await matchIssues(findings, requirements, answerKey, llm);
   const scorecard = computeScore({ findings, key: answerKey, matches, human: humanReview, pages: tender.length + bid.length, aiMinutes });
   log(`Recall ${scorecard.recall.toFixed(2)} | Precision ${scorecard.precision.toFixed(2)}`);
 
@@ -46,7 +52,7 @@ export async function runCase(caseId: string, log: (s: string) => void = console
     caseId, meta, ranAt: new Date().toISOString(), tenderPages: tender.length, bidPages: bid.length,
     requirements, findings, answerKey, humanReview, scorecard,
   };
-  await mkdir(RESULTS_DIR, { recursive: true });
-  await writeFile(path.join(RESULTS_DIR, `${caseId}.json`), JSON.stringify(result, null, 2));
+  await mkdir(resultsDir, { recursive: true });
+  await writeFile(path.join(resultsDir, `${caseId}.json`), JSON.stringify(result, null, 2));
   return result;
 }

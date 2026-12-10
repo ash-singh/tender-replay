@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { callJson, FAST_MODEL } from "./llm";
+import { callJson, FAST_MODEL, type CallJson } from "./llm";
 import { renderPages } from "./ingest";
 import { Finding, type Page, type Requirement } from "./schemas";
 
@@ -8,17 +8,19 @@ const SYSTEM = `You are a strict tender compliance reviewer checking a submitted
 - partial: addressed but incomplete or ambiguous
 - missing: no evidence anywhere in the bid
 - non_compliant: the bid contradicts it (wrong value, below threshold, expired, over limit)
+Only flag what the bid itself must contain or comply with. If a requirement is not a bid deliverable (an optional buyer-side process such as asking clarification questions or attending an optional site visit), mark it met and say it is not a bid deliverable. For formatting that plain text cannot show (font, typeface size, paper size, margins), judge only what is visible: if everything visible complies, mark it met and note what could not be checked from text.
+The status must agree with your reason: if anything required is absent, below a threshold, over a limit, expired or contradicted, the status is never met. The mandatory field does not make a requirement optional; a stated consequence such as exclusion applies either way.
 Compare numbers, dates and limits exactly; check expiry dates against the submission deadline. bidEvidence must be a short verbatim quote from the bid ("" if none). bidPage is the <page n> of the evidence, or null. Return exactly one finding per requirement id given.`;
 
 const Out = z.object({ findings: z.array(Finding) });
 
-export async function checkBid(reqs: Requirement[], bidPages: Page[]): Promise<Finding[]> {
+export async function checkBid(reqs: Requirement[], bidPages: Page[], llm: CallJson = callJson): Promise<Finding[]> {
   const bid = renderPages(bidPages);
   const batches: Requirement[][] = [];
   for (let i = 0; i < reqs.length; i += 15) batches.push(reqs.slice(i, i + 15));
   const results = await Promise.all(
     batches.map((batch) =>
-      callJson({
+      llm({
         model: FAST_MODEL,
         system: SYSTEM,
         user: `<bid>\n${bid}\n</bid>\n\n<requirements>\n${JSON.stringify(batch, null, 1)}\n</requirements>`,

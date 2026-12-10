@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { callJson, FAST_MODEL } from "./llm";
+import { callJson, FAST_MODEL, type CallJson } from "./llm";
 import { chunkPages, renderPages } from "./ingest";
 import { Requirement, type Page } from "./schemas";
 
@@ -7,11 +7,11 @@ const SYSTEM = `You are a public-procurement compliance analyst. From tender doc
 
 const Out = z.object({ requirements: z.array(Requirement.omit({ id: true })) });
 
-export async function extractRequirements(tenderPages: Page[]): Promise<Requirement[]> {
+export async function extractRequirements(tenderPages: Page[], llm: CallJson = callJson): Promise<Requirement[]> {
   const chunks = chunkPages(tenderPages, 15);
   const results = await Promise.all(
     chunks.map((chunk) =>
-      callJson({
+      llm({
         model: FAST_MODEL,
         system: SYSTEM,
         user: `Tender pages:\n${renderPages(chunk)}\n\nExtract the requirements. sourcePage = the <page n> where it is stated.`,
