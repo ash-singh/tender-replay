@@ -11,6 +11,7 @@ export function fakeLlm({ skip }: { skip?: string } = {}) {
     calls.push({ model: opts.model, system: opts.system, user: opts.user });
     let reply: unknown;
     if (opts.model === JUDGE_MODEL) reply = { matches: [{ issueId: "K-01", reqId: "R-002" }] };
+    else if (opts.user.startsWith("Flagged findings:")) reply = { groups: [] };
     else if (opts.user.startsWith("Tender pages:")) reply = { requirements: [
       { text: "Bid validity of 120 days", category: "commercial", consequence: "exclusion", sourcePage: 1, evidenceNeeded: "validity statement" },
       { text: "Public liability insurance of at least £10m", category: "eligibility", consequence: "exclusion", sourcePage: 2, evidenceNeeded: "insurance amount" },

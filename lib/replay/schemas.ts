@@ -27,7 +27,9 @@ export function normaliseRequirement(raw: unknown): Requirement {
   return Requirement.parse({ ...(raw as object), consequence });
 }
 
-export const Status = z.enum(["met", "partial", "missing", "non_compliant"]);
+/** unverifiable: the evidence is on a page that could not be read (illegible scan, OCR skipped or failed).
+ *  Not a claim that the bid is wrong, so it is never counted as a flag. */
+export const Status = z.enum(["met", "partial", "missing", "non_compliant", "unverifiable"]);
 // Field order matters: structured output is generated in this order, so evidence and reasoning come before the verdict.
 export const Finding = z.object({
   reqId: z.string(),
@@ -37,6 +39,10 @@ export const Finding = z.object({
   status: Status,
 });
 export type Finding = z.infer<typeof Finding>;
+
+/** Several flagged requirements that fail for one underlying reason (e.g. one missing registry extract). */
+export const CauseGroup = z.object({ cause: z.string(), reqIds: z.array(z.string()) });
+export type CauseGroup = z.infer<typeof CauseGroup>;
 
 /** Reason given when the model returned no finding for a requirement: unknown, not a defect in the bid. */
 export const NOT_CHECKED = "Not checked: the checker returned no result for this requirement";

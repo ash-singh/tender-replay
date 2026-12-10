@@ -12,6 +12,7 @@ const STATUS: Record<string, string> = {
   partial: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300",
   missing: "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300",
   non_compliant: "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300",
+  unverifiable: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
 };
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -33,7 +34,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   const fnd = new Map(r.findings.map((f) => [f.reqId, f]));
   const issue = new Map(r.answerKey.issues.map((i) => [i.id, i]));
   const matchByIssue = new Map(s.caught.map((m) => [m.issueId, m.reqId]));
-  const flags = r.findings.filter((f) => f.status !== "met").length;
+  const flags = r.findings.filter((f) => f.status !== "met" && f.status !== "unverifiable").length;
   const hasHuman = !isPlaceholderReview(r.humanReview);
 
   return (

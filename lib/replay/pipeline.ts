@@ -6,6 +6,7 @@ import { extractRequirements } from "./extract";
 import { checkBid } from "./check";
 import { computeScore, matchIssues } from "./score";
 import { callJson, type CallJson } from "./llm";
+import { cachedClaudeOcr, type OcrPage } from "./ocr";
 import { AnswerKey, HumanReview, isPlaceholderReview, type CaseMeta, type Finding, type Page, type Requirement, type RunResult } from "./schemas";
 
 export const CASES_DIR = path.join(process.cwd(), "data", "cases");
@@ -32,17 +33,17 @@ export async function runBlind(
   return { requirements, findings };
 }
 
-export type RunOptions = { llm?: CallJson; casesDir?: string; resultsDir?: string };
+export type RunOptions = { llm?: CallJson; ocr?: OcrPage; casesDir?: string; resultsDir?: string };
 
 export async function runCase(
   caseId: string, log: (s: string) => void = console.log,
-  { llm = callJson, casesDir = CASES_DIR, resultsDir = RESULTS_DIR }: RunOptions = {},
+  { llm = callJson, ocr = cachedClaudeOcr, casesDir = CASES_DIR, resultsDir = RESULTS_DIR }: RunOptions = {},
 ): Promise<RunResult> {
   const dir = path.join(casesDir, caseId);
   const meta: CaseMeta = await readJson(path.join(dir, "meta.json"));
   const t0 = Date.now();
-  const tender = await loadPages(findDoc(dir, "tender"));
-  const bid = await loadPages(findDoc(dir, "bid"));
+  const tender = await loadPages(findDoc(dir, "tender"), ocr);
+  const bid = await loadPages(findDoc(dir, "bid"), ocr);
   log(`Loaded tender (${tender.length} p) + bid (${bid.length} p)`);
 
   // BLIND phase: no answer key in scope.

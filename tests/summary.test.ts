@@ -27,6 +27,15 @@ describe("summarise", () => {
   });
 });
 
+describe("unreadable pages", () => {
+  it("puts unverifiable findings in their own group, never among problems", () => {
+    const s = summarise(requirements, [fnd("R-1", "unverifiable"), fnd("R-2", "missing")]);
+    expect(s.unverifiable.map((f) => f.reqId)).toEqual(["R-1"]);
+    expect(s.exclusion.map((f) => f.reqId)).toEqual(["R-2"]);
+    expect(headline(s)).toBe("1 could exclude you · 0 cost points · 1 could not be verified");
+  });
+});
+
 describe("headline", () => {
   it("uses the exact copy", () => {
     expect(headline(summarise(requirements, findings))).toBe("2 could exclude you · 1 cost points");
