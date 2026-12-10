@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Tender Replay",
-  description: "Blind AI replay of finished tenders, scored against the real outcome",
+  description: "Blind AI replay of finished tenders, checked against the real outcome",
 };
 
 export default function RootLayout({

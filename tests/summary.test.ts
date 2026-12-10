@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { headline, summarise } from "../lib/replay/summary";
+import { headline, summarise, verdict } from "../lib/replay/summary";
 import { NOT_CHECKED, type Finding, type Requirement } from "../lib/replay/schemas";
 
 const req = (id: string, consequence: Requirement["consequence"]): Requirement =>
@@ -65,5 +65,34 @@ describe("headline", () => {
     expect(headline(summarise(requirements, findings))).toBe("2 could exclude you · 1 cost points");
     expect(headline(summarise(requirements, [fnd("R-5", "met"), fnd("R-4", "missing", NOT_CHECKED)])))
       .toBe("No problems found in your bid");
+  });
+});
+
+describe("verdict", () => {
+  const many = (n: number, status: Finding["status"], c: Requirement["consequence"] = "exclusion", reason = "r") =>
+    Array.from({ length: n }, (_, i) => ({ q: req(`V-${status}-${c}-${i}`, c), f: fnd(`V-${status}-${c}-${i}`, status, reason) }));
+  const v = (...parts: { q: Requirement; f: Finding }[][]) => {
+    const all = parts.flat();
+    return verdict(summarise(all.map((x) => x.q), all.map((x) => x.f)));
+  };
+
+  it("red with any could-exclude issue, readiness capped at 49", () => {
+    expect(v(many(1, "non_compliant"), many(27, "met")))
+      .toEqual({ tone: "red", title: "Not ready: fix 1 issue that could exclude you", caution: true, readiness: 49 });
+    expect(v(many(2, "missing"), many(3, "met")).title).toBe("Not ready: fix 2 issues that could exclude you");
+  });
+  it("amber when only points are at stake; partial counts half", () => {
+    expect(v(many(1, "partial", "score_loss"), many(3, "met")))
+      .toEqual({ tone: "amber", title: "Ready to submit, but you could win more points (1 fix)", caution: true, readiness: 88 });
+    expect(v(many(4, "partial", "score_loss"))).toMatchObject({ title: "Ready to submit, but you could win more points (4 fixes)", readiness: 50 });
+  });
+  it("never green while something was not checked", () => {
+    expect(v(many(3, "met"), many(2, "missing", "exclusion", NOT_CHECKED)))
+      .toEqual({ tone: "amber", title: "Nearly ready: 2 requirements not checked", caution: true, readiness: 100 });
+    expect(v(many(1, "missing", "exclusion", NOT_CHECKED)))
+      .toEqual({ tone: "amber", title: "Nearly ready: 1 requirement not checked", caution: true, readiness: null });
+  });
+  it("green when everything checked is met", () => {
+    expect(v(many(5, "met"))).toEqual({ tone: "green", title: "Ready to submit", caution: false, readiness: 100 });
   });
 });
