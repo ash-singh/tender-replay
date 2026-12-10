@@ -78,16 +78,17 @@ export async function handleReview(
   try {
     const form = await req.formData();
     checkAccess(form.get("accessCode"), access);
-    const tenderFile = form.get("tender");
-    const tenderUrl = form.get("tenderUrl");
+    // Order: access → input shape → fetch/read → limiter → Claude. A blank link is no link.
+    const fileField = form.get("tender");
+    const tenderFile = fileField instanceof File && fileField.size > 0 ? fileField : null;
+    const urlField = form.get("tenderUrl");
+    const tenderUrl = typeof urlField === "string" ? urlField.trim() : "";
+    if (tenderFile && tenderUrl) throw new Rejection(400, "Give the tender as a file or a link, not both.");
+    if (!tenderFile && !tenderUrl) throw new Rejection(400, "Upload the tender as a PDF or paste a link to it.");
     const bidFile = form.get("bid");
-    let tender: Page[];
-    if (typeof tenderUrl === "string" && tenderUrl) {
-      tender = await bytesToPages(await fetchPdf(tenderUrl, fetchDeps), "tender", lim.maxTenderPages);
-    } else {
-      if (!(tenderFile instanceof File) || tenderFile.size === 0) throw new Rejection(400, "Upload the tender as a PDF.");
-      tender = await readPdf(tenderFile, "tender", lim.maxBytes, lim.maxTenderPages);
-    }
+    const tender = tenderFile
+      ? await readPdf(tenderFile, "tender", lim.maxBytes, lim.maxTenderPages)
+      : await bytesToPages(await fetchPdf(tenderUrl, { maxBytes: lim.maxBytes, ...fetchDeps }), "tender", lim.maxTenderPages);
     const bid = bidFile instanceof File && bidFile.size > 0
       ? await readPdf(bidFile, "draft bid", lim.maxBytes, lim.maxBidPages) : null;
     if (!limiter.take()) throw new Rejection(429, "Too many reviews this hour. Try again later.");

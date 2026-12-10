@@ -43,4 +43,72 @@ describe("tender given as a link", () => {
   });
 });
 
-export { fakeNet, linkForm, pdfBytes };
+/** Every rejection must happen before any Claude call. */
+async function rejected(req: Request, deps: Parameters<typeof handleReview>[1] = {}) {
+  const { llm, calls } = fakeLlm();
+  const res = await handleReview(req, { llm, limiter: hourlyLimiter(100), ...deps });
+  expect(calls).toHaveLength(0);
+  return { status: res.status, error: (await res.json()).error as string };
+}
+
+describe("tender link input rules", () => {
+  it("refuses a file and a link together", async () => {
+    const { fetchDeps, seen } = fakeNet();
+    const r = await rejected(linkForm({ tenderUrl: "https://example.gov/t.pdf" }, "tender.pdf"), { fetchDeps });
+    expect(r.status).toBe(400);
+    expect(r.error).toMatch(/file or a link, not both/);
+    expect(seen).toHaveLength(0);
+  });
+
+  it("asks for a file or a link when neither is given", async () => {
+    const r = await rejected(linkForm({}));
+    expect(r.status).toBe(400);
+    expect(r.error).toMatch(/Upload the tender as a PDF or paste a link/);
+  });
+
+  it("ignores a blank link next to a file", async () => {
+    const { llm } = fakeLlm();
+    const { fetchDeps, seen } = fakeNet();
+    const res = await handleReview(linkForm({ tenderUrl: "  " }, "tender.pdf"), { llm, limiter: hourlyLimiter(100), fetchDeps });
+    expect(res.status).toBe(200);
+    expect(seen).toHaveLength(0);
+  });
+
+  it("trims spaces around the link before fetching", async () => {
+    const { llm } = fakeLlm();
+    const { fetchDeps, seen } = fakeNet();
+    const res = await handleReview(linkForm({ tenderUrl: "  https://example.gov/t.pdf \n" }), { llm, limiter: hourlyLimiter(100), fetchDeps });
+    expect(res.status).toBe(200);
+    expect(seen).toEqual(["https://example.gov/t.pdf"]);
+  });
+
+  it("applies the tender page limit to a linked PDF", async () => {
+    const { fetchDeps } = fakeNet();
+    const r = await rejected(linkForm({ tenderUrl: "https://example.gov/t.pdf" }), { fetchDeps, limits: { maxTenderPages: 1 } });
+    expect(r.status).toBe(413);
+  });
+
+  it("checks the access code before fetching the link", async () => {
+    const { fetchDeps, seen } = fakeNet();
+    const r = await rejected(linkForm({ tenderUrl: "https://127.0.0.1/x.pdf", accessCode: "wrong" }), {
+      fetchDeps, access: { code: "right-code", production: true },
+    });
+    expect(r.status).toBe(401);
+    expect(seen).toHaveLength(0);
+  });
+
+  it("passes the size cap on to the link download", async () => {
+    const { fetchDeps } = fakeNet();
+    const r = await rejected(linkForm({ tenderUrl: "https://example.gov/t.pdf" }), { fetchDeps, limits: { maxBytes: 100 } });
+    expect(r.status).toBe(413);
+  });
+
+  it("does not use up the hourly cap on a bad link", async () => {
+    const limiter = hourlyLimiter(1);
+    const { fetchDeps } = fakeNet("<!doctype html>");
+    expect((await rejected(linkForm({ tenderUrl: "https://example.gov/t.pdf" }), { fetchDeps, limiter })).status).toBe(415);
+    const { llm } = fakeLlm();
+    const ok = await handleReview(linkForm({}, "tender.pdf"), { llm, limiter });
+    expect(ok.status).toBe(200);
+  });
+});
