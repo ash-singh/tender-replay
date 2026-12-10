@@ -1,6 +1,6 @@
 const BADGES = [
-  ["M12 3l7 3v5c0 4.5-3 8.3-7 9.5C8 19.3 5 15.5 5 11V6l7-3z", "Nothing you upload is stored"],
-  ["M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4", "Every finding cites its tender page"],
+  ["M12 3l7 3v5c0 4.5-3 8.3-7 9.5C8 19.3 5 15.5 5 11V6l7-3z", "We keep no copy of your files"],
+  ["M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4", "Every finding shows its tender page"],
   ["M8 11V8a4 4 0 118 0v3M6 11h12v9H6z", "Access by code only"],
 ] as const;
 

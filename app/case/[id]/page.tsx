@@ -45,19 +45,19 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
       <Link href="/" className="text-sm text-brand-700 underline-offset-4 hover:underline">← Home</Link>
       <p className="mt-4 text-sm font-semibold tracking-wide text-brand-600 uppercase">Sample result</p>
       <h1 className="mt-1 text-3xl font-bold tracking-tight text-brand-900">{r.meta.title}</h1>
-      <p className="text-sm text-slate-500">{r.meta.buyer} · tender {r.tenderPages} p · bid {r.bidPages} p · {r.requirements.length} requirements extracted · {flags} flags</p>
+      <p className="text-sm text-slate-500">{r.meta.buyer} · tender {r.tenderPages} p · bid {r.bidPages} p · {r.requirements.length} requirements found · {flags} flagged</p>
 
       <h2 className="mt-10 text-xl font-semibold text-brand-900">How accurate the AI was</h2>
       <div className={`mt-3 grid grid-cols-2 gap-3 ${hasHuman ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
-        <Stat label="Recall" value={pct(s.recall)} sub={`${s.tp} of ${s.tp + s.fn} known issues caught`} />
-        <Stat label="Precision" value={pct(s.precision)} sub={`${s.fp} false alarms`} />
-        {hasHuman && <Stat label="Human recall" value={s.humanRecall == null ? "–" : pct(s.humanRecall)} sub={r.humanReview ? `${r.humanReview.minutes}-min manual review` : "no human baseline"} />}
+        <Stat label="Mistakes found" value={pct(s.recall)} sub={`${s.tp} of ${s.tp + s.fn} planted mistakes`} />
+        <Stat label="Correct alerts" value={pct(s.precision)} sub={`${s.fp} false alarms`} />
+        {hasHuman && <Stat label="Found by a person" value={s.humanRecall == null ? "–" : pct(s.humanRecall)} sub={r.humanReview ? `in a ${r.humanReview.minutes}-min manual review` : "no manual review yet"} />}
         <Stat label="Hours saved" value={(s.manualHours - s.aiMinutes / 60).toFixed(1)} sub={`${s.manualHours.toFixed(1)} h manual (${MINUTES_PER_PAGE} min/page) vs ${s.aiMinutes.toFixed(1)} min AI`} />
       </div>
 
       {hasHuman && s.humanMissedAiCaught.length > 0 && (
         <section className="mt-8 rounded-xl border border-brand-200 border-l-4 border-l-brand-600 bg-brand-50 p-5">
-          <h2 className="text-lg font-semibold text-brand-900">Humans missed it. The AI didn’t.</h2>
+          <h2 className="text-lg font-semibold text-brand-900">A person missed these. Bid Expert found them.</h2>
           {s.humanMissedAiCaught.map((iid) => {
             const f = fnd.get(matchByIssue.get(iid)!);
             const q = req.get(matchByIssue.get(iid)!);
@@ -65,14 +65,14 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
               <div key={iid} className="mt-3">
                 <div className="font-medium">{iid}: {issue.get(iid)?.description}</div>
                 <div className="text-sm text-slate-600 dark:text-slate-400">Tender p.{q?.sourcePage}: “{q?.text}”</div>
-                <div className="text-sm text-slate-600 dark:text-slate-400">AI: {f?.reason}{f?.bidEvidence && <> — bid p.{f.bidPage}: “{f.bidEvidence}”</>}</div>
+                <div className="text-sm text-slate-600 dark:text-slate-400">Bid Expert: {f?.reason}{f?.bidEvidence && <> Bid p.{f.bidPage}: “{f.bidEvidence}”</>}</div>
               </div>
             );
           })}
         </section>
       )}
 
-      <h2 className="mt-10 text-xl font-semibold text-brand-900">Known issues</h2>
+      <h2 className="mt-10 text-xl font-semibold text-brand-900">The mistakes we planted</h2>
       <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"><table className="w-full text-sm">
         <tbody>
           {r.answerKey.issues.map((i) => (
@@ -80,18 +80,18 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
               <td className="py-3 pl-5 pr-3 font-mono text-xs whitespace-nowrap text-slate-500">{i.id}</td>
               <td className="py-3 pr-3">{i.description}</td>
               <td className="py-3 pr-5 whitespace-nowrap">{matchByIssue.has(i.id)
-                ? <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200">✓ Caught ({matchByIssue.get(i.id)})</span>
+                ? <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200">✓ Found ({matchByIssue.get(i.id)})</span>
                 : <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-800 ring-1 ring-inset ring-red-200">✕ Missed</span>}</td>
             </tr>
           ))}
         </tbody>
       </table></div>
 
-      <h2 className="mt-10 text-xl font-semibold text-brand-900">Requirement matrix</h2>
+      <h2 className="mt-10 text-xl font-semibold text-brand-900">Every requirement, one by one</h2>
       <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
-            <tr><th className="py-2.5 pl-5 pr-3 whitespace-nowrap">ID</th><th className="pr-3">Requirement</th><th className="pr-3">Tender p.</th><th className="pr-3">Status</th><th>Reason / evidence</th></tr>
+            <tr><th className="py-2.5 pl-5 pr-3 whitespace-nowrap">ID</th><th className="pr-3">Requirement</th><th className="pr-3">Tender p.</th><th className="pr-3">Status</th><th>Why</th></tr>
           </thead>
           <tbody>
             {r.requirements.map((q) => {
@@ -100,7 +100,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
               return (
                 <tr key={q.id} className="border-t border-slate-100 align-top">
                   <td className="py-3 pl-5 pr-3 font-mono text-xs whitespace-nowrap text-slate-500">{q.id}</td>
-                  <td className="py-3 pr-3">{q.text}<div className="text-xs text-slate-500">{q.category} · {q.consequence === "exclusion" ? "could exclude" : "points"}</div></td>
+                  <td className="py-3 pr-3">{q.text}<div className="text-xs text-slate-500">{q.category} · {q.consequence === "exclusion" ? "could exclude you" : "could cost points"}</div></td>
                   <td className="py-3 pr-3">{q.sourcePage}</td>
                   <td className="py-3 pr-3 whitespace-nowrap"><span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${STATUS[f.status]}`}>{STATUS_LABEL[f.status] ?? f.status}</span>{fa && <div className="mt-1 text-xs text-slate-500">false alarm</div>}</td>
                   <td className="py-3 pr-5">{f.reason}{f.bidEvidence && <div className="text-xs text-slate-500">bid p.{f.bidPage}: “{f.bidEvidence}”</div>}</td>

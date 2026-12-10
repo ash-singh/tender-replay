@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: { default: "Bid Expert", template: "%s · Bid Expert" },
-  description: "Check your draft bid against the tender before you submit: what could get you excluded, and what could cost you points.",
+  description: "Your edge for winning public tenders. Check your draft bid against the tender before you submit: what could get you excluded, and what could cost you points.",
 };
 
 export default function RootLayout({
@@ -42,8 +42,8 @@ export default function RootLayout({
         <div className="flex-1">{children}</div>
         <footer className="no-print border-t border-slate-200 bg-white">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-slate-500">
-            <span>© Bid Expert · Tender compliance checks for EU public procurement</span>
-            <span>Your documents are processed for the check only and never stored.</span>
+            <span>© Bid Expert · Your edge for winning public tenders</span>
+            <span>Your files are used for the check only. We keep no copy.</span>
           </div>
         </footer>
       </body>
