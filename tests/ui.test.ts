@@ -36,7 +36,7 @@ describe("check loader", () => {
     expect(loader.match(/aria-live/g)).toHaveLength(1);
   });
   it("frames the messages as what the check does, not a live step", () => {
-    expect(loader).toMatch(/What the check does:<\/p>\s*<p role="status"/);
+    expect(loader).toMatch(/What we do:<\/p>\s*<p role="status"/);
   });
   it("uses the hero magnifier as decoration", () => {
     expect(loader).toMatch(/src="\/visuals\/hero-magnifier.png" alt=""/);

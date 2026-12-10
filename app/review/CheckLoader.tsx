@@ -17,7 +17,7 @@ export default function CheckLoader({ elapsed, hasBid }: { elapsed: number; hasB
         <img src="/visuals/hero-magnifier.png" alt="" width={710} height={734} className="check-loader-glass" />
       </div>
       <div className="min-w-0">
-        <p className="text-xs font-medium uppercase tracking-wide text-brand-700 dark:text-slate-400">What the check does:</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-brand-700 dark:text-slate-400">What we do:</p>
         <p role="status" aria-live="polite" className="text-lg font-semibold text-brand-900 dark:text-slate-100">{message}</p>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
           {elapsed}s · This usually takes 30 to 90 seconds. Please keep this page open.
