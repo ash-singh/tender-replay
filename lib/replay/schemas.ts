@@ -1,0 +1,64 @@
+import { z } from "zod";
+
+export const Page = z.object({ n: z.number().int(), text: z.string() });
+export type Page = z.infer<typeof Page>;
+
+export const Category = z.enum(["eligibility", "document", "format", "technical", "commercial", "deadline"]);
+
+export const Requirement = z.object({
+  id: z.string(), // "R-001"
+  text: z.string(),
+  category: Category,
+  mandatory: z.boolean(),
+  sourcePage: z.number().int(),
+  evidenceNeeded: z.string(),
+});
+export type Requirement = z.infer<typeof Requirement>;
+
+export const Status = z.enum(["met", "partial", "missing", "non_compliant"]);
+export const Finding = z.object({
+  reqId: z.string(),
+  status: Status,
+  bidPage: z.number().int().nullable(),
+  bidEvidence: z.string(), // quote or ""
+  reason: z.string(),
+});
+export type Finding = z.infer<typeof Finding>;
+
+export const Issue = z.object({
+  id: z.string(), // "K-01"
+  description: z.string(),
+  tenderPage: z.number().int(),
+  severity: z.enum(["exclusion", "score_loss"]),
+});
+export type Issue = z.infer<typeof Issue>;
+
+export const AnswerKey = z.object({ caseId: z.string(), issues: z.array(Issue) });
+export type AnswerKey = z.infer<typeof AnswerKey>;
+
+export const HumanReview = z.object({
+  reviewer: z.string(),
+  minutes: z.number(),
+  caughtIssueIds: z.array(z.string()),
+});
+export type HumanReview = z.infer<typeof HumanReview>;
+
+export const Match = z.object({ issueId: z.string(), reqId: z.string() });
+export type Match = z.infer<typeof Match>;
+
+export type Scorecard = {
+  tp: number; fp: number; fn: number;
+  precision: number; recall: number; f1: number;
+  caught: Match[]; missed: string[]; falseAlarms: string[];
+  humanMissedAiCaught: string[]; humanRecall: number | null;
+  manualHours: number; aiMinutes: number;
+};
+
+export type CaseMeta = { id: string; title: string; buyer: string; sourceUrl: string; outcome: string };
+
+export type RunResult = {
+  caseId: string; meta: CaseMeta; ranAt: string;
+  tenderPages: number; bidPages: number;
+  requirements: Requirement[]; findings: Finding[];
+  answerKey: AnswerKey; humanReview: HumanReview | null; scorecard: Scorecard;
+};

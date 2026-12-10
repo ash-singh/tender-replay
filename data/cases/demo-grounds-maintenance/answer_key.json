@@ -1,0 +1,13 @@
+{
+  "caseId": "demo-grounds-maintenance",
+  "issues": [
+    { "id": "K-01", "description": "Form of Tender is not signed (signature line blank) — tender 2.4 requires signature, otherwise exclusion", "tenderPage": 2, "severity": "exclusion" },
+    { "id": "K-02", "description": "Bid validity offered is 90 days but tender requires 120 days", "tenderPage": 1, "severity": "exclusion" },
+    { "id": "K-03", "description": "Pricing Schedule line 4 (weed control) left blank — every line must be priced", "tenderPage": 2, "severity": "exclusion" },
+    { "id": "K-04", "description": "Turnover FY2023/24 £540,000 is below £600,000 minimum and no parent company guarantee provided (Annex C.2)", "tenderPage": 6, "severity": "exclusion" },
+    { "id": "K-05", "description": "Public Liability insurance £5m is below the required £10m (EL and PL amounts swapped)", "tenderPage": 3, "severity": "exclusion" },
+    { "id": "K-06", "description": "CHAS certificate expires 28 Feb 2026, before the 15 March 2026 tender deadline", "tenderPage": 3, "severity": "exclusion" },
+    { "id": "K-07", "description": "Only 14 grass cuts per season offered; specification requires at least 16", "tenderPage": 4, "severity": "score_loss" },
+    { "id": "K-08", "description": "Q4 Social value not answered (no apprenticeship commitment) — scores zero", "tenderPage": 5, "severity": "score_loss" }
+  ]
+}

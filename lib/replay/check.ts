@@ -1,0 +1,33 @@
+import { z } from "zod";
+import { callJson, FAST_MODEL } from "./llm";
+import { renderPages } from "./ingest";
+import { Finding, type Page, type Requirement } from "./schemas";
+
+const SYSTEM = `You are a strict tender compliance reviewer checking a submitted bid against a requirement matrix. For each requirement decide:
+- met: the bid clearly satisfies it, with evidence you can quote
+- partial: addressed but incomplete or ambiguous
+- missing: no evidence anywhere in the bid
+- non_compliant: the bid contradicts it (wrong value, below threshold, expired, over limit)
+Compare numbers, dates and limits exactly; check expiry dates against the submission deadline. bidEvidence must be a short verbatim quote from the bid ("" if none). bidPage is the <page n> of the evidence, or null. Return exactly one finding per requirement id given.`;
+
+const Out = z.object({ findings: z.array(Finding) });
+
+export async function checkBid(reqs: Requirement[], bidPages: Page[]): Promise<Finding[]> {
+  const bid = renderPages(bidPages);
+  const batches: Requirement[][] = [];
+  for (let i = 0; i < reqs.length; i += 15) batches.push(reqs.slice(i, i + 15));
+  const results = await Promise.all(
+    batches.map((batch) =>
+      callJson({
+        model: FAST_MODEL,
+        system: SYSTEM,
+        user: `<bid>\n${bid}\n</bid>\n\n<requirements>\n${JSON.stringify(batch, null, 1)}\n</requirements>`,
+        schema: Out,
+      }),
+    ),
+  );
+  const byId = new Map(results.flatMap((r) => r.findings).map((f) => [f.reqId, f]));
+  return reqs.map(
+    (r) => byId.get(r.id) ?? { reqId: r.id, status: "missing", bidPage: null, bidEvidence: "", reason: "No finding returned by checker" },
+  );
+}

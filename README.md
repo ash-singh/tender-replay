@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tender Replay
 
-## Getting Started
+**Problem:** Tenders run to hundreds of pages. Missing one requirement can get a bid excluded, and small firms often don't bid at all.
 
-First, run the development server:
+**Tender Replay** runs AI *blind* over a finished tender and its bid. It builds the requirement matrix, checks the bid against it, and scores its findings against what really happened: **caught, missed, false alarms**, plus hours saved and a human-review baseline.
 
+## How it works
+1. **Ingest:** tender + bid (PDF, or `.md` with `---page---` separators) → page-tagged text.
+2. **Extract (blind):** Claude Sonnet 5.5 builds the requirement matrix (eligibility, documents, format, technical, commercial, deadlines) with source pages.
+3. **Check (blind):** each requirement → `met | partial | missing | non_compliant`, with a verbatim quote from the bid.
+4. **Score:** only now is `answer_key.json` loaded. Claude Opus 5.5 matches flags to known issues → precision, recall, F1, false alarms, issues the human reviewer missed.
+
+Structured output uses the Claude API's `output_config.format` with zod schemas (`lib/replay/schemas.ts`). Responses are cached in `.cache/` so re-runs are instant.
+
+## Run
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # add ANTHROPIC_API_KEY
+npx tsx --env-file=.env.local scripts/run.ts demo-grounds-maintenance   # CLI → results/<case>.json
+npm run dev                  # UI at http://localhost:3000
+npx vitest run               # scoring tests
 ```
+Committed `results/*.json` let the UI show scorecards without an API key.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Add a case
+`data/cases/<id>/` with `tender.pdf|md`, `bid.pdf|md`, `meta.json`, `answer_key.json`, optional `human_review.json`. Schemas in `lib/replay/schemas.ts`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Data
+- `demo-grounds-maintenance`: **synthetic** tender and bid with 8 planted defects (fictional buyer and bidder), for development.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Results
+| Case | Requirements | Recall | Precision | Human recall | Hours saved |
+|---|---|---|---|---|---|
+| _fill after runs_ | | | | | |
