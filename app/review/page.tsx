@@ -16,7 +16,6 @@ const kind = (f: Finding) => (f.reason === NOT_CHECKED ? "not_checked" : f.statu
 type Review = { tenderPages: number; bidPages: number | null; requirements: Requirement[]; findings: Finding[] | null };
 
 export default function ReviewPage() {
-  const [mode, setMode] = useState<"file" | "link">("file");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [review, setReview] = useState<Review | null>(null);
@@ -41,39 +40,17 @@ export default function ReviewPage() {
       <Link href="/" className="text-sm underline">← Home</Link>
       <h1 className="mt-2 text-3xl font-bold">Check a tender before you bid</h1>
       <p className="mt-2 text-slate-600 dark:text-slate-400">
-        Upload the tender as a PDF, or paste a direct link to it, to get every requirement you must meet, with the page it comes from. Add your draft
+        Upload the tender as a PDF to get every requirement you must meet, with the page it comes from. Add your draft
         bid to see what is missing or wrong before you submit. Nothing you upload is stored.
       </p>
 
       <form onSubmit={submit} className="mt-6 space-y-4 rounded-lg border border-slate-200 p-5 dark:border-slate-800">
-        <fieldset>
-          <legend className="font-medium">Tender (PDF)</legend>
-          <div className="mt-1 flex gap-4 text-sm">
-            <label className="flex items-center gap-1">
-              <input type="radio" name="tenderMode" checked={mode === "file"} onChange={() => setMode("file")} /> Upload PDF
-            </label>
-            <label className="flex items-center gap-1">
-              <input type="radio" name="tenderMode" checked={mode === "link"} onChange={() => setMode("link")} /> Paste link
-            </label>
-          </div>
-          {mode === "file" ? (
-            <label className="mt-2 block">
-              <span className="sr-only">Tender PDF file</span>
-              <input name="tender" type="file" accept="application/pdf,.pdf" required
-                className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 dark:file:bg-slate-800" />
-              <span className="text-xs text-slate-500">Word file? Save it as PDF first.</span>
-            </label>
-          ) : (
-            <label className="mt-2 block">
-              <span className="sr-only">Link to the tender PDF</span>
-              <input name="tenderUrl" type="url" required placeholder="https://…/tender.pdf"
-                className="block w-full rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
-              <span className="text-xs text-slate-500">
-                Must be a direct link to the PDF (the address ends in .pdf or downloads the file). Portal pages and links that need a login won&apos;t work — download the PDF and upload it instead.
-              </span>
-            </label>
-          )}
-        </fieldset>
+        <label className="block">
+          <span className="font-medium">Tender (PDF)</span>
+          <input name="tender" type="file" accept="application/pdf,.pdf" required
+            className="mt-1 block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 dark:file:bg-slate-800" />
+          <span className="text-xs text-slate-500">Word file? Save it as PDF first.</span>
+        </label>
         <label className="block">
           <span className="font-medium">Your draft bid (PDF, optional)</span>
           <input name="bid" type="file" accept="application/pdf,.pdf"
