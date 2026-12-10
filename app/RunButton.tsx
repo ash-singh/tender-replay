@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function RunButton({ caseId, label = "Run replay" }: { caseId: string; label?: string }) {
+export function RunButton({ caseId, label = "Run the test" }: { caseId: string; label?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -15,11 +15,11 @@ export function RunButton({ caseId, label = "Run replay" }: { caseId: string; la
           setBusy(true); setErr(null);
           const res = await fetch("/api/run", { method: "POST", body: JSON.stringify({ caseId }) });
           setBusy(false);
-          if (!res.ok) { setErr((await res.json()).error ?? "failed"); return; }
+          if (!res.ok) { setErr((await res.json()).error ?? "The test failed. Please try again."); return; }
           router.push(`/case/${caseId}`); router.refresh();
         }}
       >
-        {busy ? "Running AI blind… (1–3 min)" : label}
+        {busy ? "Running the test… (1 to 3 min)" : label}
       </button>
       {err && <span className="text-xs text-red-600">{err}</span>}
     </span>
