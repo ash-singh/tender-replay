@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { isCannotCheck, NOT_CHECKED, type CauseGroup, type Finding, type Requirement } from "@/lib/replay/schemas";
-import { countCauses, headline, summarise, type Summary } from "@/lib/replay/summary";
+import { countCauses, headline, mostSevere, summarise, type Summary } from "@/lib/replay/summary";
 
 const LABEL: Record<string, [string, string]> = {
   non_compliant: ["Does not comply", "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300"],
@@ -143,7 +143,7 @@ function Findings({ review, findings }: { review: Review; findings: Finding[] })
               <tbody>
                 {rows.map((row) => {
                   if ("cause" in row) {
-                    const [label, cls] = LABEL[kind(row.findings[0])];
+                    const [label, cls] = LABEL[kind(mostSevere(row.findings))];
                     return (
                       <tr key={row.findings.map((f) => f.reqId).join()} className="border-t border-slate-200 align-top dark:border-slate-800">
                         <td className="py-2 pr-3 whitespace-nowrap"><span className={`rounded px-2 py-0.5 text-xs ${cls}`}>{label}</span></td>

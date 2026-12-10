@@ -50,7 +50,10 @@ export const needsOcr = (text: string, drawing: PageDrawing, minChars = OCR_LIMI
   meaningfulChars(text) < minChars && (drawing.images > 0 || drawing.paths >= MANY_PATHS);
 
 /** Words that suggest a page carries a signature block: then an image on it is likely the signature or a stamp. */
-const SIGNATURE_CUES = /\b(sign(ed|ature|atory)?|name\s*:|stamp|seal|podpis|unterschrift|signé|firma|handtekening)/i;
+/** Whole words only ("significant", "signal", "sealed" are not cues). "firma" is left out: it means "company" in Czech,
+ *  Polish, German and Dutch. */
+const SIGNATURE_CUES =
+  /\b(sign(ed|atures?|atory|atories)?|stamps?|seals?|podpis(u|y|em|ů)?|unterschrift(en)?|signé|handtekening(en)?)(?![\p{L}\p{N}])/iu;
 export const hasSignatureCue = (text: string) => SIGNATURE_CUES.test(text);
 
 /** A text page whose signature or stamp may be an image the text layer cannot show. */
@@ -99,6 +102,19 @@ export const SKIPPED_TEXT = (n: number) =>
   `[Scanned page ${n}: not read, OCR limit reached. Its content cannot be verified.]`;
 export const FAILED_TEXT = (n: number) => `[Scanned page ${n}: could not be read. Its content cannot be verified.]`;
 
+/** The PDF opened with pdf-lib so single pages can be copied out, or null when that is impossible: pdf-lib cannot
+ *  parse a file that pdf.js tolerates, or the file is encrypted (copied pages would keep encrypted streams). */
+async function openForCopy(bytes: Uint8Array): Promise<PDFDocument | null> {
+  try {
+    const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    if (!doc.isEncrypted) return doc;
+    console.error("OCR skipped: the PDF is encrypted");
+  } catch (e) {
+    console.error("OCR skipped: pdf-lib could not open the PDF", e);
+  }
+  return null;
+}
+
 /** Replace the text of flagged pages with an OCR transcription, tagged "[OCR page N]". Page numbers never change.
  *  A page over the cap or whose OCR fails gets a marker instead, so the checker says "cannot verify", not "blank".
  *  Pages in `markPages` keep their text and get a "[Visual check of page N]" line with signature/stamp markers;
@@ -114,7 +130,15 @@ export async function ocrFlaggedPages(
   report.skipped = flagged.slice(maxPages);
   const toMark = markPages.slice(0, maxMarkPages);
 
-  const src = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+  const src = await openForCopy(bytes);
+  if (!src) {
+    // No page can be cut out: say the scanned pages could not be read, leave signature pages as they are.
+    report.failed = toRead.toSorted((a, b) => a - b);
+    const replaced = new Map<number, string>([
+      ...toRead.map((n) => [n, FAILED_TEXT(n)] as const), ...report.skipped.map((n) => [n, SKIPPED_TEXT(n)] as const),
+    ]);
+    return { pages: pages.map((p) => (replaced.has(p.n) ? { ...p, text: replaced.get(p.n)! } : p)), report };
+  }
   const onePage = async (n: number): Promise<Uint8Array> => {
     // No creation dates: the same page gives the same bytes, so the replay disk cache can hit.
     const doc = await PDFDocument.create({ updateMetadata: false });

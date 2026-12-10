@@ -10,11 +10,22 @@ import type { Page } from "./schemas";
  *  asked for, text pages with a signature block and an image (the signature or stamp may be that image). */
 export type ParsedPdf = { bytes: Uint8Array; pages: Page[]; scanned: number[]; marks: number[] };
 
+/** The PDF has more pages than allowed. Thrown before any text or drawing is read. */
+export class PageLimitError extends Error {
+  constructor(readonly pages: number) {
+    super(`PDF has ${pages} pages`);
+  }
+}
+
 /** Parse PDF bytes in memory (uploads are never written to disk). No Claude call.
- *  `signatures`: also find pages for a signature/stamp check (bids, not tenders). */
-export async function parsePdf(bytes: Uint8Array, { signatures = false } = {}): Promise<ParsedPdf> {
+ *  `signatures`: also find pages for a signature/stamp check (bids, not tenders).
+ *  `maxPages`: throw PageLimitError before the slow per-page work when the PDF is longer. */
+export async function parsePdf(
+  bytes: Uint8Array, { signatures = false, maxPages = Infinity }: { signatures?: boolean; maxPages?: number } = {},
+): Promise<ParsedPdf> {
   // pdf.js may detach the buffer it is given: keep our own copy for OCR.
   const pdf = await getDocumentProxy(bytes.slice());
+  if (pdf.numPages > maxPages) throw new PageLimitError(pdf.numPages);
   const { text } = await extractText(pdf, { mergePages: false });
   const pages = text.map((t, i) => ({ n: i + 1, text: t.replace(/[ \t]+/g, " ").trim() }));
   const { OPS } = await getResolvedPDFJS();

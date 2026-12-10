@@ -5,6 +5,11 @@ export type Summary = { exclusion: Finding[]; points: Finding[]; unverifiable: F
 
 const PROBLEM_ORDER: Finding["status"][] = ["non_compliant", "missing", "partial"];
 
+const SEVERITY: Finding["status"][] = ["non_compliant", "missing", "partial", "unverifiable", "met"];
+/** The finding whose status is most severe: the badge of a row that folds several findings with one cause. */
+export const mostSevere = (findings: Finding[]): Finding =>
+  findings.reduce((a, b) => (SEVERITY.indexOf(b.status) < SEVERITY.indexOf(a.status) ? b : a));
+
 /** Group a bid check for the bidder: problems that could exclude them, problems that only cost points,
  *  requirements whose evidence is on a page that could not be read, requirements the checker skipped or that
  *  cannot be checked from the bid, and what is met. An unknown requirement counts as exclusion. */

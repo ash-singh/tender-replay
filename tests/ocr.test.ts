@@ -36,7 +36,7 @@ describe("scanned page detection", () => {
   });
 
   it("asks for a signature check only on text pages with a signature block and an image", () => {
-    const form = "We accept the terms of the tender in full. Name: Ing. Tereza Novotna, Managing Director";
+    const form = "We accept the terms of the tender in full. Signature: Name: Ing. Tereza Novotna, Managing Director";
     expect(needsMarks(form, { images: 1, paths: 0 })).toBe(true);
     expect(needsMarks(form, { images: 0, paths: 0 })).toBe(false); // nothing pasted on
     expect(needsMarks("A long technical page about service levels and staffing, with a chart.", { images: 1, paths: 0 })).toBe(false);

@@ -19,7 +19,7 @@ What to flag. Flag only what the tender requires the bid to contain or comply wi
 - Processes on the buyer's side or outside the bid (submission channel, evaluation scores and thresholds, clarification questions, optional site visits) are not bid deliverables: mark them met and say they are not a bid deliverable.
 - For formatting that plain text cannot show (font, typeface size, paper size, margins), judge only what is visible: if everything visible complies, mark it met and note what could not be checked from text.
 
-Scanned pages and signatures. Pages that were scanned were transcribed by OCR; they start with "[OCR page N]". They are as much part of the bid as any other page: never call a document blank, not visible or not provided when an OCR page contains it. OCR may garble a few characters, so never fail a requirement on one odd character. Text pages that carry a pasted signature or stamp end with a "[Visual check of page N]" line. The markers [signature present: name], [signature line empty: name], [stamp/seal present] and [handwritten: ...] describe what is on the page. A typed name with no marker does not prove the page is unsigned: treat a signature as missing only when a page is marked [signature line empty] or "[no signature or stamp]". Check that the names on signatures, powers of attorney and declarations match each other and the bidder.
+Scanned pages and signatures. Pages that were scanned were transcribed by OCR; they start with "[OCR page N]". They are as much part of the bid as any other page: never call a document blank, not visible or not provided when an OCR page contains it. OCR may garble a few characters, so never fail a requirement on one odd character. Text pages that carry a pasted signature or stamp end with a "[Visual check of page N]" line. The markers [signature present: name], [signature line empty: name], [stamp/seal present] and [handwritten: ...] describe what is on the page. A typed name with no marker does not prove the page is unsigned: treat a signature as missing only when a page is marked [signature line empty], or when a page the tender requires to be signed (such as a declaration or the tender form) is marked "[no signature or stamp]". On any other page "[no signature or stamp]" is not a finding. Check that the names on signatures, powers of attorney and declarations match each other and the bidder.
 
 The status must agree with your reason: if anything required is absent, below a threshold, over a limit, expired or contradicted, the status is never met. A consequence stated in the tender, such as exclusion, applies whatever the requirement looks like.
 Write reasons for the bidder in plain words; never mention field names, flags or the requirement schema.
@@ -27,16 +27,22 @@ Compare numbers, dates and limits exactly; check expiry dates against the submis
 
 const Out = z.object({ findings: z.array(Finding) });
 
-/** Markers ingest writes on a page it could not read (OCR said illegible, failed, or the page was over the cap). */
-const UNREADABLE = /\[page illegible\]|\[illegible\]|not read, OCR limit reached|could not be read\. Its content cannot be verified/;
+/** Markers ingest writes on a page it could not read at all (OCR said illegible, failed, or the page was over the cap). */
+const UNREADABLE = /\[page illegible\]|not read, OCR limit reached|could not be read\. Its content cannot be verified/;
 export const hasUnreadablePage = (pages: Page[]) => pages.some((p) => UNREADABLE.test(p.text));
+/** OCR marks a single word or passage it cannot read with "[illegible]". */
+const ILLEGIBLE_PASSAGE = /\[illegible\]/;
 
-/** "Cannot verify (page illegible)" is only true when some bid page really could not be read. Otherwise the model
- *  meant "cannot tell from the bid": say that instead, so it is not shown as an unreadable scan. */
+/** "Cannot verify (page illegible)" is only true when a bid page really could not be read, or when the finding cites
+ *  a page with an illegible passage. Otherwise the model meant "cannot tell from the bid": say that instead, so it
+ *  is not shown as an unreadable scan. */
 export function guardUnverifiable(findings: Finding[], bidPages: Page[]): Finding[] {
   if (hasUnreadablePage(bidPages)) return findings;
+  const illegible = new Set(bidPages.filter((p) => ILLEGIBLE_PASSAGE.test(p.text)).map((p) => p.n));
   return findings.map((f) =>
-    f.status === "unverifiable" && !f.reason.startsWith(CANNOT_CHECK) ? { ...f, reason: `${CANNOT_CHECK}: ${f.reason}` } : f,
+    f.status === "unverifiable" && !f.reason.startsWith(CANNOT_CHECK) && !(f.bidPage !== null && illegible.has(f.bidPage))
+      ? { ...f, reason: `${CANNOT_CHECK}: ${f.reason}` }
+      : f,
   );
 }
 

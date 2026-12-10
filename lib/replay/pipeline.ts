@@ -4,7 +4,7 @@ import path from "node:path";
 import { loadPages } from "./ingest";
 import { extractRequirements } from "./extract";
 import { checkBid } from "./check";
-import { computeScore, matchIssues } from "./score";
+import { computeScore, isFlag, matchIssues } from "./score";
 import { callJson, type CallJson } from "./llm";
 import { cachedClaudeOcr, type OcrPage } from "./ocr";
 import { AnswerKey, HumanReview, isPlaceholderReview, type CaseMeta, type Finding, type Page, type Requirement, type RunResult } from "./schemas";
@@ -29,7 +29,7 @@ export async function runBlind(
   log(`Extracted ${requirements.length} requirements`);
   if (!bid) return { requirements, findings: null };
   const findings = await checkBid(requirements, bid, llm);
-  log(`Checked bid: ${findings.filter((f) => f.status !== "met").length} flags`);
+  log(`Checked bid: ${findings.filter(isFlag).length} flags`);
   return { requirements, findings };
 }
 

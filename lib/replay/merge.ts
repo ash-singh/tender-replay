@@ -24,7 +24,12 @@ export async function groupByCause(findings: Finding[], reqs: Requirement[], llm
   });
   // Keep only known ids, each in one group, groups of two or more.
   const known = new Set(problems.map((f) => f.reqId)), used = new Set<string>();
-  return out.groups
-    .map((g) => ({ cause: g.cause, reqIds: g.reqIds.filter((id) => known.has(id) && !used.has(id) && used.add(id)) }))
-    .filter((g) => g.reqIds.length >= 2);
+  const groups: CauseGroup[] = [];
+  for (const g of out.groups) {
+    const reqIds = [...new Set(g.reqIds)].filter((id) => known.has(id) && !used.has(id));
+    if (reqIds.length < 2) continue; // a dropped group must not use up ids a later group needs
+    reqIds.forEach((id) => used.add(id));
+    groups.push({ cause: g.cause, reqIds });
+  }
+  return groups;
 }

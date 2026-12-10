@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { callClaude, type CallJson } from "./llm";
-import { parsePdf, withOcr, type ParsedPdf } from "./ingest";
+import { PageLimitError, parsePdf, withOcr, type ParsedPdf } from "./ingest";
 import { groupByCause } from "./merge";
 import { claudeOcr, OCR_LIMITS, type OcrPage, type OcrReport } from "./ocr";
 import { runBlind } from "./pipeline";
@@ -55,12 +55,11 @@ async function parseUpload(bytes: Uint8Array, label: string, maxPages: number, s
   if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") throw new Rejection(415, `The ${label} must be a PDF file.`);
   let parsed: ParsedPdf;
   try {
-    parsed = await parsePdf(bytes, { signatures });
-  } catch {
+    parsed = await parsePdf(bytes, { signatures, maxPages });
+  } catch (e) {
+    if (e instanceof PageLimitError) throw new Rejection(413, `The ${label} has ${e.pages} pages; the limit is ${maxPages}.`);
     throw new Rejection(422, `The ${label} PDF could not be read. Try saving it as PDF again.`);
   }
-  const n = parsed.pages.length;
-  if (n > maxPages) throw new Rejection(413, `The ${label} has ${n} pages; the limit is ${maxPages}.`);
   if (!parsed.pages.some((p) => p.text.trim()) && !parsed.scanned.length) {
     throw new Rejection(422, `The ${label} PDF has no text or scanned pages we can read. Try saving it as PDF again.`);
   }
