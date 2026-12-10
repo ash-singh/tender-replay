@@ -4,10 +4,11 @@ import { pdfBytesToPages } from "./ingest";
 import { runBlind } from "./pipeline";
 import { groupProblems } from "./group";
 import type { Page } from "./schemas";
+import { MAX_UPLOAD_BYTES } from "./upload";
 
 /** Upload limits. Tenders run to hundreds of pages, so the tender cap is high; the bid is re-sent per batch of
  *  15 requirements, so its cost grows with both documents and its cap is lower. */
-export const LIMITS = { maxBytes: 25 * 1024 * 1024, maxTenderPages: 300, maxBidPages: 150 };
+export const LIMITS = { maxBytes: MAX_UPLOAD_BYTES, maxTenderPages: 300, maxBidPages: 150 };
 export const REVIEWS_PER_HOUR = 30;
 
 /** Global (whole-app) cap on reviews per rolling hour. No login, so a per-visitor limit would be easy to dodge.
