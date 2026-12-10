@@ -56,6 +56,12 @@ export default function ReviewPage() {
           <input name="bid" type="file" accept="application/pdf,.pdf"
             className="mt-1 block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 dark:file:bg-slate-800" />
         </label>
+        <label className="block">
+          <span className="font-medium">Access code</span>
+          <input name="accessCode" type="password" autoComplete="current-password"
+            className="mt-1 block w-full max-w-xs rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+          <span className="text-xs text-slate-500">Ask the Tender Replay team for the code.</span>
+        </label>
         <button disabled={busy}
           className="rounded-md bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-50 dark:bg-white dark:text-slate-900">
           {busy ? "Reading your documents… (30–90 s, longer for big tenders)" : "Check"}

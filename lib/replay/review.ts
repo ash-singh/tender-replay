@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { callClaude, type CallJson } from "./llm";
 import { pdfBytesToPages } from "./ingest";
 import { runBlind } from "./pipeline";
@@ -27,6 +28,21 @@ class Rejection extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
 
+/** No login, so when deployed a shared access code (env ACCESS_CODE) is what stops strangers spending the
+ *  API credit. Deployed without one, reviews are refused (fail closed). Locally with none set, no code is needed. */
+type Access = { code?: string; production: boolean };
+const envAccess = (): Access => ({ code: process.env.ACCESS_CODE || undefined, production: process.env.NODE_ENV === "production" });
+
+function checkAccess(given: FormDataEntryValue | null, { code, production }: Access) {
+  if (!code) {
+    if (production) throw new Rejection(503, "Reviews are not set up on this server yet.");
+    return;
+  }
+  const a = Buffer.from(typeof given === "string" ? given.trim() : "");
+  const b = Buffer.from(code);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) throw new Rejection(401, "Enter the access code you were given.");
+}
+
 async function readPdf(file: File, label: string, maxBytes: number, maxPages: number): Promise<Page[]> {
   if (file.size > maxBytes) throw new Rejection(413, `The ${label} is over ${Math.round(maxBytes / 1024 / 1024)} MB.`);
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -48,13 +64,14 @@ async function readPdf(file: File, label: string, maxBytes: number, maxPages: nu
  *  Every rejection happens before any Claude call. */
 export async function handleReview(
   req: Request,
-  { llm = callClaude, limiter = appLimiter, limits = {} }: {
-    llm?: CallJson; limiter?: { take(): boolean }; limits?: Partial<typeof LIMITS>;
+  { llm = callClaude, limiter = appLimiter, limits = {}, access = envAccess() }: {
+    llm?: CallJson; limiter?: { take(): boolean }; limits?: Partial<typeof LIMITS>; access?: Access;
   } = {},
 ): Promise<Response> {
   const lim = { ...LIMITS, ...limits };
   try {
     const form = await req.formData();
+    checkAccess(form.get("accessCode"), access);
     const tenderFile = form.get("tender");
     if (!(tenderFile instanceof File) || tenderFile.size === 0) throw new Rejection(400, "Upload the tender as a PDF.");
     const bidFile = form.get("bid");

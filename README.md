@@ -22,6 +22,13 @@ npx vitest run               # scoring tests
 ```
 Committed `results/*.json` let the UI show scorecards without an API key.
 
+## Deploy (Railway)
+Runs as one long-lived Node server (`npm run build`, then `npm start`), which the upload limits, the in-memory hourly cap and the disk cache rely on. Not suited to Vercel as is: 4.5 MB request limit, read-only disk, in-memory cap not shared between instances.
+1. New project → Deploy from GitHub repo → `ash-singh/tender-replay`.
+2. Variables: `ANTHROPIC_API_KEY`, and `ACCESS_CODE` (a long shared code; reviews are refused without it).
+3. Settings → Networking → Generate domain.
+Set a spend limit in the Claude Console too. "Run replay" is off on the hosted app; run replays locally.
+
 ## Add a case
 `data/cases/<id>/` with `tender.pdf|md`, `bid.pdf|md`, `meta.json`, `answer_key.json`, optional `human_review.json`. Schemas in `lib/replay/schemas.ts`.
 
