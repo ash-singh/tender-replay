@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { NOT_CHECKED, type Finding, type Requirement } from "@/lib/replay/schemas";
-import { headline, summarise, type Summary } from "@/lib/replay/summary";
+import { NOT_CHECKED, type Finding, type ProblemGroup, type Requirement } from "@/lib/replay/schemas";
+import { headline, summarise, type IssueGroup } from "@/lib/replay/summary";
 
 const LABEL: Record<string, [string, string]> = {
   non_compliant: ["Does not comply", "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300"],
@@ -13,7 +13,10 @@ const LABEL: Record<string, [string, string]> = {
 };
 const kind = (f: Finding) => (f.reason === NOT_CHECKED ? "not_checked" : f.status);
 
-type Review = { tenderPages: number; bidPages: number | null; requirements: Requirement[]; findings: Finding[] | null };
+type Review = {
+  tenderPages: number; bidPages: number | null; requirements: Requirement[]; findings: Finding[] | null;
+  groups?: ProblemGroup[] | null;
+};
 
 export default function ReviewPage() {
   const [busy, setBusy] = useState(false);
@@ -97,16 +100,30 @@ export default function ReviewPage() {
   );
 }
 
-const SECTIONS: { key: keyof Summary; title: string; cls: string }[] = [
+const SECTIONS = [
   { key: "exclusion", title: "Could get your bid thrown out", cls: "text-red-700 dark:text-red-400" },
   { key: "points", title: "Will cost you points", cls: "text-amber-700 dark:text-amber-400" },
   { key: "notChecked", title: "Not checked", cls: "text-slate-600 dark:text-slate-400" },
   { key: "met", title: "Met", cls: "text-emerald-700 dark:text-emerald-400" },
-];
+] as const;
 
 function Findings({ review, findings }: { review: Review; findings: Finding[] }) {
   const req = new Map(review.requirements.map((q) => [q.id, q]));
-  const summary = summarise(review.requirements, findings);
+  const summary = summarise(review.requirements, findings, review.groups);
+  // Problems come as issues (groups); not-checked and met rows stay flat, one issue each.
+  const asIssues = (key: (typeof SECTIONS)[number]["key"]): IssueGroup[] =>
+    key === "exclusion" || key === "points" ? summary[key] : summary[key].map((f) => ({ title: "", findings: [f] }));
+  const row = (f: Finding) => {
+    const q = req.get(f.reqId);
+    const [label, cls] = LABEL[kind(f)];
+    return (
+      <tr key={f.reqId} className="border-t border-slate-200 align-top dark:border-slate-800">
+        <td className="py-2 pr-3 whitespace-nowrap"><span className={`rounded px-2 py-0.5 text-xs ${cls}`}>{label}</span></td>
+        <td className="py-2 pr-3">{q?.text}<div className="text-xs text-slate-500">{f.reqId} · tender p.{q?.sourcePage}</div></td>
+        <td className="py-2">{f.reason}{f.bidEvidence && <div className="text-xs text-slate-500">Your bid p.{f.bidPage}: “{f.bidEvidence}”</div>}</td>
+      </tr>
+    );
+  };
   return (
     <section className="mt-8">
       <h2 className="text-lg font-semibold">{headline(summary)}</h2>
@@ -119,19 +136,16 @@ function Findings({ review, findings }: { review: Review; findings: Finding[] })
               <thead className="text-left text-xs uppercase text-slate-500">
                 <tr><th className="py-2 pr-3">Status</th><th className="pr-3">Requirement</th><th>Why</th></tr>
               </thead>
-              <tbody>
-                {summary[key].map((f) => {
-                  const q = req.get(f.reqId);
-                  const [label, cls] = LABEL[kind(f)];
-                  return (
-                    <tr key={f.reqId} className="border-t border-slate-200 align-top dark:border-slate-800">
-                      <td className="py-2 pr-3 whitespace-nowrap"><span className={`rounded px-2 py-0.5 text-xs ${cls}`}>{label}</span></td>
-                      <td className="py-2 pr-3">{q?.text}<div className="text-xs text-slate-500">{f.reqId} · tender p.{q?.sourcePage}</div></td>
-                      <td className="py-2">{f.reason}{f.bidEvidence && <div className="text-xs text-slate-500">Your bid p.{f.bidPage}: “{f.bidEvidence}”</div>}</td>
+              {asIssues(key).map((g) => (
+                <tbody key={g.findings[0].reqId}>
+                  {g.findings.length > 1 && (
+                    <tr className="border-t border-slate-200 dark:border-slate-800">
+                      <td colSpan={3} className="pt-3 pb-1 font-semibold">{g.title} <span className="text-xs font-normal text-slate-500">({g.findings.length} requirements)</span></td>
                     </tr>
-                  );
-                })}
-              </tbody>
+                  )}
+                  {g.findings.map(row)}
+                </tbody>
+              ))}
             </table>
           </div>
         </div>

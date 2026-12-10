@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { callClaude, type CallJson } from "./llm";
 import { pdfBytesToPages } from "./ingest";
 import { runBlind } from "./pipeline";
+import { groupProblems } from "./group";
 import type { Page } from "./schemas";
 
 /** Upload limits. Tenders run to hundreds of pages, so the tender cap is high; the bid is re-sent per batch of
@@ -85,7 +86,9 @@ export async function handleReview(
       ? await readPdf(bidFile, "draft bid", lim.maxBytes, lim.maxBidPages) : null;
     if (!limiter.take()) throw new Rejection(429, "Too many reviews this hour. Try again later.");
     const { requirements, findings } = await runBlind(tender, bid, llm);
-    return Response.json({ tenderPages: tender.length, bidPages: bid?.length ?? null, requirements, findings });
+    // Grouping is for the bidder's view only, so it stays out of runBlind (replay scoring is per requirement).
+    const groups = findings ? await groupProblems(requirements, findings, llm) : null;
+    return Response.json({ tenderPages: tender.length, bidPages: bid?.length ?? null, requirements, findings, groups });
   } catch (e) {
     if (e instanceof Rejection) return Response.json({ error: e.message }, { status: e.status });
     console.error("review failed", e);

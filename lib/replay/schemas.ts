@@ -38,6 +38,10 @@ export const Finding = z.object({
 });
 export type Finding = z.infer<typeof Finding>;
 
+/** Problem findings the bidder fixes together, as one issue. Shown on /review only; scoring stays per requirement. */
+export const ProblemGroup = z.object({ title: z.string(), reqIds: z.array(z.string()) });
+export type ProblemGroup = z.infer<typeof ProblemGroup>;
+
 /** Reason given when the model returned no finding for a requirement: unknown, not a defect in the bid. */
 export const NOT_CHECKED = "Not checked: the checker returned no result for this requirement";
 
