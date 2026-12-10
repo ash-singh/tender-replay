@@ -50,7 +50,7 @@ export function summarise(requirements: Requirement[], findings: Finding[], grou
 
 export function headline(s: Summary): string {
   const n = s.exclusion.length, m = s.points.length;
-  return n === 0 && m === 0 ? "No problems found in your bid" : `${n} could exclude you · ${m} cost points`;
+  return n === 0 && m === 0 ? "No problems found in your bid" : `${n} could exclude you · ${m} could cost you points`;
 }
 
 export type Verdict = { tone: "red" | "amber" | "green"; title: string; caution: boolean; readiness: number | null };

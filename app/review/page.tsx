@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { NOT_CHECKED, type Finding, type ProblemGroup, type Requirement } from "@/lib/replay/schemas";
-import { headline, summarise, verdict, type IssueGroup, type Verdict } from "@/lib/replay/summary";
+import { summarise, verdict, type IssueGroup, type Verdict } from "@/lib/replay/summary";
 
 const LABEL: Record<string, [string, string]> = {
   non_compliant: ["Does not comply", "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300"],
@@ -141,8 +141,7 @@ function Findings({ review, findings }: { review: Review; findings: Finding[] })
         {v.readiness !== null && <p className="mt-1 text-sm">Bid readiness {v.readiness}/100</p>}
         {v.caution && <p className="mt-2 text-sm opacity-80">AI can miss things. Read the tender too.</p>}
       </div>
-      <h2 className="mt-6 text-lg font-semibold">{headline(summary)}</h2>
-      <p className="text-sm text-slate-500">Checked against {findings.length} requirements · bid {review.bidPages} pages.{!v.caution && " AI can miss things: read the tender too."}</p>
+      <p className="mt-4 text-sm text-slate-500">Checked against {findings.length} requirements · bid {review.bidPages} pages.{!v.caution && " AI can miss things: read the tender too."}</p>
       {SECTIONS.filter(({ key }) => summary[key].length > 0).map(({ key, title, cls }) => (
         <div key={key} className="mt-6">
           <h3 className={`font-semibold ${cls}`}>{title} ({summary[key].length})</h3>
