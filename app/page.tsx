@@ -7,7 +7,7 @@ import { RunButton } from "./RunButton";
 import { TrustBadges } from "./TrustBadges";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: { absolute: "Bid Expert · Your edge for winning public tenders" } };
+export const metadata: Metadata = { title: { absolute: "Bid Expert · Your edge for winning public tenders" }, alternates: { canonical: "/" } };
 
 // Fade the picture's edges into the section, so no rectangle shows where the JPEG background differs slightly.
 const HERO_FADE = {

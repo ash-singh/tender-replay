@@ -6,7 +6,10 @@ import { isPlaceholderReview } from "@/lib/replay/schemas";
 import { MINUTES_PER_PAGE } from "@/lib/replay/score";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "How accurate the AI was" };
+export const metadata: Metadata = {
+  title: "How accurate the AI was",
+  description: "We tested Bid Expert on a sample tender and a bid with mistakes we added on purpose. See what it found.",
+};
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const STATUS: Record<string, string> = {

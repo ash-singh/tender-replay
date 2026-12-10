@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { SITE, siteUrl } from "@/lib/site/brand";
 import { Inter, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Logo } from "./Logo";
@@ -16,8 +17,23 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: { default: "Bid Expert", template: "%s · Bid Expert" },
-  description: "Your edge for winning public tenders. Check your draft bid against the tender before you submit: what could get you excluded, and what could cost you points.",
+  description: SITE.description,
+  metadataBase: siteUrl(),
+  applicationName: SITE.name,
+  keywords: ["public tenders", "EU procurement", "bid compliance", "tender requirements", "bid management"],
+  // One share card for the whole site; the picture comes from opengraph-image.tsx and twitter-image.tsx.
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    locale: "en_GB",
+    url: "/",
+    title: `${SITE.name}: ${SITE.tagline}`,
+    description: SITE.description,
+  },
+  twitter: { card: "summary_large_image", title: `${SITE.name}: ${SITE.tagline}`, description: SITE.description },
 };
+
+export const viewport: Viewport = { themeColor: SITE.navy };
 
 export default function RootLayout({
   children,
