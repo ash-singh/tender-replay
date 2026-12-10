@@ -49,6 +49,12 @@ describe("prompts", () => {
     await extractRequirements([{ n: 1, text: "x" }], llm);
     expect(calls[0].system).toContain("If the tender states no consequence, use exclusion");
   });
+  it("does not treat \"must\" as an exclusion cue, and scored questions are points", async () => {
+    const { llm, calls } = fakeLlm();
+    await extractRequirements([{ n: 1, text: "x" }], llm);
+    expect(calls[0].system).not.toMatch(/"must"/);
+    expect(calls[0].system).toContain("A requirement that belongs to a scored or weighted question is score_loss, however it is worded");
+  });
   it("checker never leaks field names into reasons", async () => {
     const { llm, calls } = fakeLlm();
     await checkBid([{ ...base, category: "eligibility", consequence: "exclusion" }], [{ n: 1, text: "x" }], llm);
