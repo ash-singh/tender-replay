@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { NOT_CHECKED, type Finding, type Requirement } from "@/lib/replay/schemas";
+import { headline, summarise, type Summary } from "@/lib/replay/summary";
 
 const LABEL: Record<string, [string, string]> = {
   non_compliant: ["Does not comply", "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300"],
@@ -10,7 +11,6 @@ const LABEL: Record<string, [string, string]> = {
   not_checked: ["Not checked", "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"],
   met: ["Met", "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"],
 };
-const ORDER = ["non_compliant", "missing", "partial", "not_checked", "met"];
 const kind = (f: Finding) => (f.reason === NOT_CHECKED ? "not_checked" : f.status);
 
 type Review = { tenderPages: number; bidPages: number | null; requirements: Requirement[]; findings: Finding[] | null };
@@ -120,36 +120,45 @@ export default function ReviewPage() {
   );
 }
 
+const SECTIONS: { key: keyof Summary; title: string; cls: string }[] = [
+  { key: "exclusion", title: "Could get your bid thrown out", cls: "text-red-700 dark:text-red-400" },
+  { key: "points", title: "Will cost you points", cls: "text-amber-700 dark:text-amber-400" },
+  { key: "notChecked", title: "Not checked", cls: "text-slate-600 dark:text-slate-400" },
+  { key: "met", title: "Met", cls: "text-emerald-700 dark:text-emerald-400" },
+];
+
 function Findings({ review, findings }: { review: Review; findings: Finding[] }) {
   const req = new Map(review.requirements.map((q) => [q.id, q]));
-  const sorted = [...findings].sort((a, b) => ORDER.indexOf(kind(a)) - ORDER.indexOf(kind(b)));
-  const problems = findings.filter((f) => ["non_compliant", "missing", "partial"].includes(kind(f))).length;
+  const summary = summarise(review.requirements, findings);
   return (
     <section className="mt-8">
-      <h2 className="text-lg font-semibold">
-        {problems === 0 ? "No problems found in your bid" : `${problems} problem${problems === 1 ? "" : "s"} to fix in your bid`}
-      </h2>
+      <h2 className="text-lg font-semibold">{headline(summary)}</h2>
       <p className="text-sm text-slate-500">Checked against {findings.length} requirements · bid {review.bidPages} pages. AI can miss things: read the tender too.</p>
-      <div className="mt-2 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase text-slate-500">
-            <tr><th className="py-2 pr-3">Status</th><th className="pr-3">Requirement</th><th>Why</th></tr>
-          </thead>
-          <tbody>
-            {sorted.map((f) => {
-              const q = req.get(f.reqId);
-              const [label, cls] = LABEL[kind(f)];
-              return (
-                <tr key={f.reqId} className="border-t border-slate-200 align-top dark:border-slate-800">
-                  <td className="py-2 pr-3 whitespace-nowrap"><span className={`rounded px-2 py-0.5 text-xs ${cls}`}>{label}</span></td>
-                  <td className="py-2 pr-3">{q?.text}<div className="text-xs text-slate-500">{f.reqId} · tender p.{q?.sourcePage}</div></td>
-                  <td className="py-2">{f.reason}{f.bidEvidence && <div className="text-xs text-slate-500">Your bid p.{f.bidPage}: “{f.bidEvidence}”</div>}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      {SECTIONS.filter(({ key }) => summary[key].length > 0).map(({ key, title, cls }) => (
+        <div key={key} className="mt-6">
+          <h3 className={`font-semibold ${cls}`}>{title} ({summary[key].length})</h3>
+          <div className="mt-2 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs uppercase text-slate-500">
+                <tr><th className="py-2 pr-3">Status</th><th className="pr-3">Requirement</th><th>Why</th></tr>
+              </thead>
+              <tbody>
+                {summary[key].map((f) => {
+                  const q = req.get(f.reqId);
+                  const [label, cls] = LABEL[kind(f)];
+                  return (
+                    <tr key={f.reqId} className="border-t border-slate-200 align-top dark:border-slate-800">
+                      <td className="py-2 pr-3 whitespace-nowrap"><span className={`rounded px-2 py-0.5 text-xs ${cls}`}>{label}</span></td>
+                      <td className="py-2 pr-3">{q?.text}<div className="text-xs text-slate-500">{f.reqId} · tender p.{q?.sourcePage}</div></td>
+                      <td className="py-2">{f.reason}{f.bidEvidence && <div className="text-xs text-slate-500">Your bid p.{f.bidPage}: “{f.bidEvidence}”</div>}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))}
     </section>
   );
 }
