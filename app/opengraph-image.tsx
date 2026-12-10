@@ -9,7 +9,7 @@ export const contentType = "image/png";
 
 /** The picture shown when a Bid Expert link is shared (LinkedIn, Slack, X, mail apps). */
 export default async function OpengraphImage() {
-  const hero = await readFile(path.join(process.cwd(), "public/visuals/hero.jpg"));
+  const hero = await readFile(path.join(process.cwd(), "public/visuals/hero-stack.jpg"));
   const heroSrc = `data:image/jpeg;base64,${hero.toString("base64")}`;
   return new ImageResponse(
     (

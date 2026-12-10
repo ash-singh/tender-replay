@@ -19,7 +19,7 @@ const HERO_FADE = {
 const STEPS = [
   ["Upload", "Add the tender as a PDF, and your draft bid if you have one."],
   ["See where you stand", "With your bid, you get a clear answer: ready to submit or not, plus a readiness score out of 100. With the tender alone, you get a checklist of every requirement."],
-  ["Fix what matters first", "First the issues that could get your bid excluded. Then where your draft could score higher."],
+  ["Fix what matters first", "First the issues that could get your bid excluded. Then what could cost you points."],
 ];
 
 export default async function Home() {
@@ -36,8 +36,8 @@ export default async function Home() {
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-600">
             Winning starts with not losing on a technicality. Bid Expert checks your bid against every requirement in
-            the tender, so one missing document does not cost you the contract. It also shows where your
-            answers could score higher, so the bid you submit is stronger than the draft you started with.
+            the tender, so one missing document does not cost you the contract. It also flags what could
+            cost you points, so you can fix it before you submit.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link href="/review" className="rounded-md bg-brand-700 px-6 py-3 font-semibold text-white shadow-sm hover:bg-brand-800">

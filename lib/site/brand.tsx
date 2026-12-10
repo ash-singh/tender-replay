@@ -13,6 +13,7 @@ export const SITE = {
 /** Public address of the site, for absolute share links. Set NEXT_PUBLIC_SITE_URL when deployed. */
 export function siteUrl(): URL {
   const url = process.env.NEXT_PUBLIC_SITE_URL
+    || (process.env.RAILWAY_PUBLIC_DOMAIN && `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`)
     || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`)
     || "http://localhost:3000";
   return new URL(url);
