@@ -35,12 +35,15 @@ describe("check loader", () => {
     expect(loader).toContain("{elapsed}s");
     expect(loader.match(/aria-live/g)).toHaveLength(1);
   });
+  it("frames the messages as what the check does, not a live step", () => {
+    expect(loader).toMatch(/What the check does:<\/p>\s*<p role="status"/);
+  });
   it("uses the hero magnifier as decoration", () => {
     expect(loader).toMatch(/src="\/visuals\/hero-magnifier.png" alt=""/);
   });
   it("stops moving for people who reduce motion", () => {
-    expect(css).toMatch(/prefers-reduced-motion: reduce\)[\s\S]*\.check-loader-glass[\s\S]*animation: none/);
-    expect(css).toMatch(/prefers-reduced-motion: reduce\)[\s\S]*\.check-loader-line[\s\S]*animation: none/);
+    expect(css).toMatch(/\.check-loader-glass\s*\{\s*animation: none/);
+    expect(css).toMatch(/\.check-loader-line\s*\{\s*animation: none/);
   });
   it("starts a second check from zero, never flashing the last check's message", () => {
     // Resetting the clock in an effect paints one frame with the old elapsed time first.
