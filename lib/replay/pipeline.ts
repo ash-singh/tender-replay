@@ -6,7 +6,7 @@ import { extractRequirements } from "./extract";
 import { checkBid } from "./check";
 import { computeScore, matchIssues } from "./score";
 import { callJson, type CallJson } from "./llm";
-import { AnswerKey, HumanReview, type CaseMeta, type Finding, type Page, type Requirement, type RunResult } from "./schemas";
+import { AnswerKey, HumanReview, isPlaceholderReview, type CaseMeta, type Finding, type Page, type Requirement, type RunResult } from "./schemas";
 
 export const CASES_DIR = path.join(process.cwd(), "data", "cases");
 export const RESULTS_DIR = path.join(process.cwd(), "results");
@@ -56,7 +56,7 @@ export async function runCase(
   const hrPath = path.join(dir, "human_review.json");
   const humanReview = existsSync(hrPath) ? HumanReview.parse(await readJson(hrPath)) : null;
   const matches = await matchIssues(findings, requirements, answerKey, llm);
-  const scorecard = computeScore({ findings, key: answerKey, matches, human: humanReview, pages: tender.length + bid.length, aiMinutes });
+  const scorecard = computeScore({ findings, key: answerKey, matches, human: isPlaceholderReview(humanReview) ? null : humanReview, pages: tender.length + bid.length, aiMinutes });
   log(`Recall ${scorecard.recall.toFixed(2)} | Precision ${scorecard.precision.toFixed(2)}`);
 
   const result: RunResult = {
