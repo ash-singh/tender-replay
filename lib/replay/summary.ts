@@ -52,3 +52,22 @@ export function headline(s: Summary): string {
   const n = s.exclusion.length, m = s.points.length;
   return n === 0 && m === 0 ? "No problems found in your bid" : `${n} could exclude you · ${m} cost points`;
 }
+
+export type Verdict = { tone: "red" | "amber" | "green"; title: string; caution: boolean; readiness: number | null };
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** Can the bidder submit? Computed in code from the summary, never by the AI. Bid readiness =
+ *  round(100 × (met + 0.5 × partial) / checked), capped at 49 while any issue could exclude the bid. */
+export function verdict(s: Summary): Verdict {
+  const problems = [...s.exclusion, ...s.points].flatMap((g) => g.findings);
+  const checked = s.met.length + problems.length;
+  const partial = problems.filter((f) => f.status === "partial").length;
+  let readiness = checked ? Math.round((100 * (s.met.length + 0.5 * partial)) / checked) : null;
+  if (readiness !== null && s.exclusion.length) readiness = Math.min(readiness, 49);
+  const n = s.exclusion.length, m = s.points.length, k = s.notChecked.length;
+  if (n) return { tone: "red", title: `Not ready: fix ${plural(n, "issue", "issues")} that could exclude you`, caution: true, readiness };
+  if (m) return { tone: "amber", title: `Ready to submit, but you could win more points (${plural(m, "fix", "fixes")})`, caution: true, readiness };
+  if (k) return { tone: "amber", title: `Nearly ready: ${plural(k, "requirement", "requirements")} not checked`, caution: true, readiness };
+  return { tone: "green", title: "Ready to submit", caution: false, readiness };
+}
