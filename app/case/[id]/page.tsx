@@ -40,7 +40,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-      <Link href="/" className="text-sm underline">← Cases</Link>
+      <Link href="/" className="text-sm underline">← Home</Link>
       <h1 className="mt-2 text-2xl font-bold">{r.meta.title}</h1>
       <p className="text-sm text-slate-500">{r.meta.buyer} · tender {r.tenderPages} p · bid {r.bidPages} p · {r.requirements.length} requirements extracted · {flags} flags</p>
 

@@ -1,0 +1,43 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+const read = (p: string) => readFileSync(path.join(__dirname, "..", "app", p), "utf8");
+
+describe("bid check form", () => {
+  const page = read("review/page.tsx");
+  it("never puts the access code in the URL, even before the page's script has loaded", () => {
+    // A form with no method submits as GET, so a click before hydration put ?accessCode=… in the URL.
+    expect(page).toMatch(/<form[^>]*method="post"/);
+    expect(page).toMatch(/<form[^>]*encType="multipart\/form-data"/);
+  });
+  it("keeps the Check button off until the page is ready", () => {
+    expect(page).toContain("disabled={busy || !ready}");
+  });
+  it("shows how long the check has been running, with no made-up progress steps", () => {
+    expect(page).toContain("{elapsed}s");
+  });
+});
+
+describe("results", () => {
+  const page = read("review/page.tsx");
+  it("folds away what needs no action: met requirements and the full requirement list", () => {
+    expect(page).toContain("<details");
+    expect(page).toMatch(/collapsed: true/);
+  });
+});
+
+describe("home", () => {
+  const home = read("page.tsx");
+  it("leads with checking your bid, not the old replay pitch", () => {
+    expect(home).not.toMatch(/blind over a finished tender/i);
+    expect(home).toContain("Check your bid");
+    expect(read("layout.tsx")).not.toMatch(/Blind AI replay/i);
+  });
+});
+
+describe("styles", () => {
+  it("uses the Geist font the layout loads, not Arial", () => {
+    expect(read("globals.css")).not.toMatch(/Arial/);
+  });
+});

@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: { default: "Bid Expert", template: "%s · Bid Expert" },
-  description: "Blind AI replay of finished tenders, checked against the real outcome",
+  description: "Check your draft bid against the tender before you submit: what could get you excluded, and what could cost you points.",
 };
 
 export default function RootLayout({
