@@ -37,14 +37,14 @@ describe("summarise with groups", () => {
       ["Insurance", ["R-3"]], // non_compliant ranks first
       ["Turnover", ["R-2", "R-1"]],
     ]);
-    expect(headline(s)).toBe("2 could exclude you · 0 cost points");
+    expect(headline(s)).toBe("2 could exclude you · 0 could cost you points");
   });
 
   it("lists a group mixing exclusion and points under exclusion only, counted once", () => {
     const s = summarise(reqs, fs, [{ title: "Mixed", reqIds: ["R-1", "R-4"] }]);
     expect(s.exclusion.map((g) => g.title)).toContain("Mixed");
     expect(s.points.map((g) => g.findings.map((f) => f.reqId))).toEqual([["R-5"]]);
-    expect(headline(s)).toBe("3 could exclude you · 1 cost points");
+    expect(headline(s)).toBe("3 could exclude you · 1 could cost you points");
   });
 
   it("never hides a problem the groups leave out, and ignores met ids in groups", () => {
@@ -56,13 +56,13 @@ describe("summarise with groups", () => {
   it("with no groups, one group per problem titled with the requirement text, same counts as before", () => {
     const s = summarise(requirements, findings, null);
     expect(s.exclusion.map((g) => g.title)).toEqual(["R-2", "R-1"]);
-    expect(headline(s)).toBe("2 could exclude you · 1 cost points");
+    expect(headline(s)).toBe("2 could exclude you · 1 could cost you points");
   });
 });
 
 describe("headline", () => {
   it("uses the exact copy", () => {
-    expect(headline(summarise(requirements, findings))).toBe("2 could exclude you · 1 cost points");
+    expect(headline(summarise(requirements, findings))).toBe("2 could exclude you · 1 could cost you points");
     expect(headline(summarise(requirements, [fnd("R-5", "met"), fnd("R-4", "missing", NOT_CHECKED)])))
       .toBe("No problems found in your bid");
   });
