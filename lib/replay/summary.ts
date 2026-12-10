@@ -18,24 +18,33 @@ export function fixGroups(problemIds: string[], raw: ProblemGroup[], titleFor: (
   return out;
 }
 
-export type Summary = { exclusion: Finding[]; points: Finding[]; notChecked: Finding[]; met: Finding[] };
+/** One issue the bidder has to fix: one or more problem findings. */
+export type IssueGroup = { title: string; findings: Finding[] };
+export type Summary = { exclusion: IssueGroup[]; points: IssueGroup[]; notChecked: Finding[]; met: Finding[] };
 
 const PROBLEM_ORDER: Finding["status"][] = ["non_compliant", "missing", "partial"];
+const rank = (f: Finding) => PROBLEM_ORDER.indexOf(f.status);
 
-/** Group a bid check for the bidder: problems that could exclude them, problems that only cost points,
- *  requirements the checker skipped, and what is met. An unknown requirement counts as exclusion. */
-export function summarise(requirements: Requirement[], findings: Finding[]): Summary {
-  const consequence = new Map(requirements.map((q) => [q.id, q.consequence]));
+/** Sort a bid check for the bidder: issues that could exclude them, issues that only cost points, requirements the
+ *  checker skipped, and what is met. Problems are grouped into issues (`groups` from /api/review; without them,
+ *  one per problem). A group is exclusion if any member is; an unknown requirement counts as exclusion. */
+export function summarise(requirements: Requirement[], findings: Finding[], groups?: ProblemGroup[] | null): Summary {
+  const req = new Map(requirements.map((q) => [q.id, q]));
   const s: Summary = { exclusion: [], points: [], notChecked: [], met: [] };
+  const problems = new Map<string, Finding>();
   for (const f of findings) {
     if (f.reason === NOT_CHECKED) s.notChecked.push(f);
     else if (f.status === "met") s.met.push(f);
-    else if (consequence.get(f.reqId) === "score_loss") s.points.push(f);
-    else s.exclusion.push(f);
+    else problems.set(f.reqId, f);
   }
-  const byStatus = (a: Finding, b: Finding) => PROBLEM_ORDER.indexOf(a.status) - PROBLEM_ORDER.indexOf(b.status);
-  s.exclusion.sort(byStatus);
-  s.points.sort(byStatus);
+  const fixed = fixGroups([...problems.keys()], groups ?? [], (id) => req.get(id)?.text ?? id);
+  const byRank = (a: Finding, b: Finding) => rank(a) - rank(b);
+  const issues = fixed.map((g) => ({ title: g.title, findings: g.reqIds.map((id) => problems.get(id)!).sort(byRank) }));
+  issues.sort((a, b) => rank(a.findings[0]) - rank(b.findings[0]));
+  for (const g of issues) {
+    const points = g.findings.every((f) => req.get(f.reqId)?.consequence === "score_loss");
+    (points ? s.points : s.exclusion).push(g);
+  }
   return s;
 }
 
