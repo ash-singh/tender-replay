@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadResult } from "@/lib/replay/cases";
@@ -5,6 +6,7 @@ import { isPlaceholderReview } from "@/lib/replay/schemas";
 import { MINUTES_PER_PAGE } from "@/lib/replay/score";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "How accurate the AI was" };
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const STATUS: Record<string, string> = {
