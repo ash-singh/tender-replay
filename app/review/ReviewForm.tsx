@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { isCannotCheck, NOT_CHECKED, type Finding, type ProblemGroup, type Requirement } from "@/lib/replay/schemas";
 import { summarise, verdict, type IssueGroup, type Verdict } from "@/lib/replay/summary";
 import { checkPdf, fileSize } from "@/lib/replay/upload";
+import CheckLoader from "./CheckLoader";
 import { TrustBadges } from "../TrustBadges";
 
 const LABEL: Record<string, [string, string, string]> = {
@@ -104,7 +105,6 @@ export default function ReviewForm({ codeRequired }: { codeRequired: boolean }) 
   }, []);
   useEffect(() => {
     if (!busy) return;
-    setElapsed(0);
     const t = setInterval(() => setElapsed((s) => s + 1), 1000);
     return () => clearInterval(t);
   }, [busy]);
@@ -112,7 +112,7 @@ export default function ReviewForm({ codeRequired }: { codeRequired: boolean }) 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    setBusy(true); setErr(null); setReview(null);
+    setBusy(true); setElapsed(0); setErr(null); setReview(null);
     try {
       const res = await fetch("/api/review", { method: "POST", body: data });
       const body = await res.json();
@@ -154,12 +154,7 @@ export default function ReviewForm({ codeRequired }: { codeRequired: boolean }) 
             className="rounded-md bg-brand-700 px-6 py-2.5 font-semibold text-white shadow-sm hover:bg-brand-800 disabled:opacity-50">
             {busy ? "Checking…" : hasBid ? "Check my bid" : "Get the checklist"}
           </button>
-          {busy && (
-            <p role="status" className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-              <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-brand-100 border-t-brand-700" />
-              Reading the tender{hasBid ? " and checking your bid" : ""}: {elapsed}s. This usually takes 30 to 90 seconds, longer for big tenders. Please keep this page open.
-            </p>
-          )}
+          {busy && <CheckLoader elapsed={elapsed} hasBid={hasBid} />}
         </div>
         <TrustBadges className="mt-5 border-t border-slate-100 pt-4" codeRequired={codeRequired} />
         {err && <p role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">{err}</p>}
