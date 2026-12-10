@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeScore } from "../lib/replay/score";
+import { NOT_CHECKED } from "../lib/replay/check";
 import type { AnswerKey, Finding } from "../lib/replay/schemas";
 
 const f = (reqId: string, status: Finding["status"]): Finding => ({ reqId, status, bidPage: null, bidEvidence: "", reason: "" });
@@ -29,5 +30,11 @@ describe("computeScore", () => {
     const s = computeScore({ findings: [f("R-1", "met")], key, matches: [], human: null, pages: 0, aiMinutes: 0 });
     expect([s.precision, s.recall, s.f1]).toEqual([0, 0, 0]);
     expect(s.humanRecall).toBeNull();
+  });
+  it("does not count a requirement the checker skipped as a false alarm", () => {
+    const skipped: Finding = { ...f("R-9", "missing"), reason: NOT_CHECKED };
+    const s = computeScore({ findings: [skipped], key, matches: [], human: null, pages: 0, aiMinutes: 0 });
+    expect(s.falseAlarms).toEqual([]);
+    expect(s.fp).toBe(0);
   });
 });

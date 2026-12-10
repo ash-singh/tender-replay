@@ -6,7 +6,7 @@ import { extractRequirements } from "./extract";
 import { checkBid } from "./check";
 import { computeScore, matchIssues } from "./score";
 import { callJson, type CallJson } from "./llm";
-import { AnswerKey, HumanReview, type CaseMeta, type RunResult } from "./schemas";
+import { AnswerKey, HumanReview, type CaseMeta, type Finding, type Page, type Requirement, type RunResult } from "./schemas";
 
 export const CASES_DIR = path.join(process.cwd(), "data", "cases");
 export const RESULTS_DIR = path.join(process.cwd(), "results");
@@ -19,6 +19,18 @@ function findDoc(dir: string, base: string): string {
   throw new Error(`No ${base}.pdf/.md/.txt in ${dir}`);
 }
 const readJson = async (p: string) => JSON.parse(await readFile(p, "utf8"));
+
+/** BLIND phase, shared by the replay demo and end-user uploads: never sees an answer key. */
+export async function runBlind(
+  tender: Page[], bid: Page[] | null, llm: CallJson, log: (s: string) => void = () => {},
+): Promise<{ requirements: Requirement[]; findings: Finding[] | null }> {
+  const requirements = await extractRequirements(tender, llm);
+  log(`Extracted ${requirements.length} requirements`);
+  if (!bid) return { requirements, findings: null };
+  const findings = await checkBid(requirements, bid, llm);
+  log(`Checked bid: ${findings.filter((f) => f.status !== "met").length} flags`);
+  return { requirements, findings };
+}
 
 export type RunOptions = { llm?: CallJson; casesDir?: string; resultsDir?: string };
 
@@ -34,10 +46,9 @@ export async function runCase(
   log(`Loaded tender (${tender.length} p) + bid (${bid.length} p)`);
 
   // BLIND phase: no answer key in scope.
-  const requirements = await extractRequirements(tender, llm);
-  log(`Extracted ${requirements.length} requirements`);
-  const findings = await checkBid(requirements, bid, llm);
-  log(`Checked bid: ${findings.filter((f) => f.status !== "met").length} flags`);
+  const blind = await runBlind(tender, bid, llm, log);
+  const { requirements } = blind;
+  const findings = blind.findings!;
   const aiMinutes = (Date.now() - t0) / 60000;
 
   // SCORING phase: answer key loaded only now.

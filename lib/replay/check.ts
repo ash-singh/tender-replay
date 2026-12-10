@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { callJson, FAST_MODEL, type CallJson } from "./llm";
 import { renderPages } from "./ingest";
-import { Finding, type Page, type Requirement } from "./schemas";
+import { Finding, NOT_CHECKED, type Page, type Requirement } from "./schemas";
+
+export { NOT_CHECKED };
 
 const SYSTEM = `You are a strict tender compliance reviewer checking a submitted bid against a requirement matrix. For each requirement decide:
 - met: the bid clearly satisfies it, with evidence you can quote
@@ -30,6 +32,6 @@ export async function checkBid(reqs: Requirement[], bidPages: Page[], llm: CallJ
   );
   const byId = new Map(results.flatMap((r) => r.findings).map((f) => [f.reqId, f]));
   return reqs.map(
-    (r) => byId.get(r.id) ?? { reqId: r.id, status: "missing", bidPage: null, bidEvidence: "", reason: "No finding returned by checker" },
+    (r) => byId.get(r.id) ?? { reqId: r.id, status: "missing", bidPage: null, bidEvidence: "", reason: NOT_CHECKED },
   );
 }
