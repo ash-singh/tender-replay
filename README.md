@@ -1,21 +1,34 @@
-# Tender Replay
+# Bid Expert
 
 **Problem:** Tenders run to hundreds of pages. Missing one requirement can get a bid excluded, and small firms often don't bid at all.
 
-**Tender Replay** runs AI *blind* over a finished tender and its bid. It builds the requirement matrix, checks the bid against it, and scores its findings against what really happened: **caught, missed, false alarms**, plus hours saved and a human-review baseline.
+**Bid Expert** checks a draft bid against the tender before you submit. A bidder uploads the tender and their draft bid and gets a **verdict** with **Bid readiness NN/100**, then the issues to fix, grouped under:
+- **Could get your bid thrown out**: issues that could exclude you.
+- **Will cost you points**: issues that only cost points.
+
+Bid readiness is computed in code, never by the AI: `round(100 × (met + 0.5 × partial) / checked)`, capped at 49 while any issue could exclude you. The draft bid is optional; with the tender alone you get its requirement checklist.
+
+Live: https://web-production-ccbdc29d.up.railway.app (if the access code is switched on, ask the team for it).
+
+> The code still says "replay" internally (repo, package, `lib/replay/`, Railway project), after the product's earlier name, Tender Replay.
 
 ## How it works
-1. **Ingest:** tender + bid (PDF, or `.md` with `---page---` separators; scanned pages are OCR'd, see below) → page-tagged text.
-2. **Extract (blind):** Claude Sonnet 5.5 builds the requirement matrix (eligibility, documents, format, technical, commercial, deadlines) with source pages.
-3. **Check (blind):** each requirement → `met | partial | missing | non_compliant`, with a verbatim quote from the bid.
-4. **Score:** only now is `answer_key.json` loaded. Claude Opus 5.5 matches flags to known issues → precision, recall, F1, false alarms, issues the human reviewer missed.
+1. **Ingest:** tender + bid (PDF, or `.md` with `---page---` separators for test cases; scanned pages are OCR'd, see below) → page-tagged text.
+2. **Extract (blind):** Claude Sonnet 5.5 lists the tender's requirements (eligibility, documents, format, technical, commercial, deadlines) with source pages, and whether missing each one could exclude you or costs points.
+3. **Check (blind):** each requirement → `met | partial | missing | non_compliant | unverifiable`, with a verbatim quote from the bid.
+4. **Group and verdict:** problems are grouped into issues, sorted into "could exclude you" and "costs points", and the verdict and bid readiness are computed in code.
 
-Structured output uses the Claude API's `output_config.format` with zod schemas (`lib/replay/schemas.ts`). Responses are cached in `.cache/` so re-runs are instant.
+Structured output uses the Claude API's `output_config.format` with zod schemas (`lib/replay/schemas.ts`). Uploaded bids are read in memory and never stored or cached.
+
+## How we test it: "How accurate the AI was"
+The same pipeline runs blind over a test case whose flaws we already know, then is scored against them. Only after the check is `answer_key.json` loaded: Claude Opus 5.5 matches the issues raised to the known flaws → caught, missed, false alarms (precision, recall, F1), plus hours saved and a human-review baseline. These replay runs are cached in `.cache/` so re-runs are instant.
+
+- `demo-grounds-maintenance`: a **synthetic** tender and bid with 8 planted flaws (fictional buyer and bidder).
 
 ## Scanned pages (OCR)
 A page with under 50 letters of text (page-number stamps ignored) but an image, or many drawn paths, is treated as a scan. Each one is sent on its own, as a one-page PDF, to Claude Sonnet 5.5 for a verbatim transcription that also marks `[signature present]`, `[signature line empty]`, `[stamp/seal present]` and handwriting. Up to 4 at a time and at most 80 per document; the text is tagged `[OCR page N]` and keeps its page number. Pages over the cap, or whose OCR fails, are marked unreadable, and requirements whose evidence is on them come back as "Cannot verify (page illegible)", never as missing. Uploads are OCR'd only after the access code and hourly cap pass; replay runs cache OCR in `.cache/`.
 
-Bid pages that have their own text, a signature block ("Signature", "Name:", "signed"…) and an image are also shown to Claude, which reports only signature, empty-signature-line and stamp markers (at most 60 pages; never the tender). The page keeps its text and gets a `[Visual check of page N]` line, so a signature pasted as an image is no longer reported as missing.
+Bid pages that have their own text, a signature block (whole words such as "Signature", "signed", "stamp", "podpis") and an image are also shown to Claude, which reports only signature, empty-signature-line and stamp markers (at most 60 pages; never the tender). The page keeps its text and gets a `[Visual check of page N]` line, so a signature pasted as an image is no longer reported as missing.
 
 Check what a PDF gives: `npx tsx --env-file=.env.local scripts/ocr-check.ts <file.pdf>` (add `--dry` to list scanned pages without calling Claude).
 
@@ -23,24 +36,23 @@ Check what a PDF gives: `npx tsx --env-file=.env.local scripts/ocr-check.ts <fil
 ```bash
 npm install
 cp .env.example .env.local   # add ANTHROPIC_API_KEY
-npx tsx --env-file=.env.local scripts/run.ts demo-grounds-maintenance   # CLI → results/<case>.json
-npm run dev                  # UI at http://localhost:3000
-npx vitest run               # scoring tests
+npm run dev                  # UI at http://localhost:3000; check a bid at /review (no access code needed locally)
+npx tsx --env-file=.env.local scripts/run.ts demo-grounds-maintenance   # accuracy run (CLI) → results/<case>.json
+npx vitest run               # tests (no API key needed)
 ```
-Committed `results/*.json` let the UI show scorecards without an API key.
+Committed `results/*.json` let the UI show "How accurate the AI was" without an API key.
 
 ## Deploy (Railway)
 Runs as one long-lived Node server (`npm run build`, then `npm start`), which the upload limits, the in-memory hourly cap and the disk cache rely on. Not suited to Vercel as is: 4.5 MB request limit, read-only disk, in-memory cap not shared between instances.
 1. New project → Deploy from GitHub repo → `ash-singh/tender-replay`.
-2. Variables: `ANTHROPIC_API_KEY`, and `ACCESS_CODE` (a long shared code; reviews are refused without it).
+2. Variables: `ANTHROPIC_API_KEY`, and `ACCESS_CODE` (a long shared code; bid checks are refused without it). To switch the code off, set `ACCESS_CODE_REQUIRED=false`: the field disappears and anyone can run a check, so the hourly cap of 30 checks is then the only limit on spend. Remove the variable (or set it to `true`) to switch the code back on.
 3. Settings → Networking → Generate domain.
-Set a spend limit in the Claude Console too. "Run replay" is off on the hosted app; run replays locally.
+Set a spend limit in the Claude Console too. "Run replay" (the accuracy run) is off on the hosted app; run it locally.
 
-## Add a case
+Limits: 25 MB per file, 300 tender pages, 150 bid pages, 30 bid checks per hour for the whole app.
+
+## Add a test case
 `data/cases/<id>/` with `tender.pdf|md`, `bid.pdf|md`, `meta.json`, `answer_key.json`, optional `human_review.json`. Schemas in `lib/replay/schemas.ts`.
-
-## Data
-- `demo-grounds-maintenance`: **synthetic** tender and bid with 8 planted defects (fictional buyer and bidder), for development.
 
 ## Results
 | Case | Requirements | Recall | Precision | Human recall | Hours saved |

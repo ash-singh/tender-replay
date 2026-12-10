@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Geist_Mono } from "next/font/google";
+import Link from "next/link";
+import { Logo } from "./Logo";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
@@ -13,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Tender Replay",
-  description: "Blind AI replay of finished tenders, scored against the real outcome",
+  title: { default: "Bid Expert", template: "%s · Bid Expert" },
+  description: "Check your draft bid against the tender before you submit: what could get you excluded, and what could cost you points.",
 };
 
 export default function RootLayout({
@@ -24,10 +26,26 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
+      <body className={`${inter.variable} ${geistMono.variable} flex min-h-screen flex-col antialiased`}>
+        <header className="no-print border-b border-slate-200 bg-white">
+          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+            <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-brand-900">
+              <Logo />
+              <span className="text-lg">Bid Expert</span>
+            </Link>
+            <Link href="/review"
+              className="rounded-md bg-brand-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-800">
+              Check your bid
+            </Link>
+          </div>
+        </header>
+        <div className="flex-1">{children}</div>
+        <footer className="no-print border-t border-slate-200 bg-white">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-slate-500">
+            <span>© Bid Expert · Tender compliance checks for EU public procurement</span>
+            <span>Your documents are processed for the check only and never stored.</span>
+          </div>
+        </footer>
       </body>
     </html>
   );

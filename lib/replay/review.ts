@@ -1,14 +1,15 @@
 import { timingSafeEqual } from "node:crypto";
 import { callClaude, type CallJson } from "./llm";
 import { PageLimitError, parsePdf, withOcr, type ParsedPdf } from "./ingest";
-import { groupByCause } from "./merge";
 import { claudeOcr, OCR_LIMITS, type OcrPage, type OcrReport } from "./ocr";
 import { runBlind } from "./pipeline";
+import { groupProblems } from "./group";
+import { MAX_UPLOAD_BYTES } from "./upload";
 
 /** Upload limits. Tenders run to hundreds of pages, so the tender cap is high; the bid is re-sent per batch of
  *  15 requirements, so its cost grows with both documents and its cap is lower. Scanned pages are OCR'd up to
  *  maxOcrPages per document; the rest are marked unreadable so the checker reports them as "cannot verify". */
-export const LIMITS = { maxBytes: 25 * 1024 * 1024, maxTenderPages: 300, maxBidPages: 150, maxOcrPages: OCR_LIMITS.maxPages };
+export const LIMITS = { maxBytes: MAX_UPLOAD_BYTES, maxTenderPages: 300, maxBidPages: 150, maxOcrPages: OCR_LIMITS.maxPages };
 export const REVIEWS_PER_HOUR = 30;
 
 /** Global (whole-app) cap on reviews per rolling hour. No login, so a per-visitor limit would be easy to dodge.
@@ -30,12 +31,23 @@ class Rejection extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
 
-/** No login, so when deployed a shared access code (env ACCESS_CODE) is what stops strangers spending the
- *  API credit. Deployed without one, reviews are refused (fail closed). Locally with none set, no code is needed. */
-type Access = { code?: string; production: boolean };
-const envAccess = (): Access => ({ code: process.env.ACCESS_CODE || undefined, production: process.env.NODE_ENV === "production" });
+/** Feature switch for the access code (env ACCESS_CODE_REQUIRED). On unless explicitly set to false/off/0,
+ *  so a typo or a missing variable keeps the gate closed. */
+export function accessCodeRequired(value = process.env.ACCESS_CODE_REQUIRED): boolean {
+  return !["false", "off", "0", "no"].includes((value ?? "").trim().toLowerCase());
+}
 
-function checkAccess(given: FormDataEntryValue | null, { code, production }: Access) {
+/** No login, so when deployed a shared access code (env ACCESS_CODE) is what stops strangers spending the
+ *  API credit. Deployed without one, reviews are refused (fail closed). Locally with none set, no code is needed.
+ *  With the switch off, anyone can run a review; the hourly cap is then the only limit on spend. */
+type Access = { code?: string; production: boolean; required?: boolean };
+const envAccess = (): Access => ({
+  code: process.env.ACCESS_CODE || undefined, production: process.env.NODE_ENV === "production",
+  required: accessCodeRequired(),
+});
+
+function checkAccess(given: FormDataEntryValue | null, { code, production, required = true }: Access) {
+  if (!required) return;
   if (!code) {
     if (production) throw new Rejection(503, "Reviews are not set up on this server yet.");
     return;
@@ -97,11 +109,8 @@ export async function handleReview(
       bidPdf ? withOcr(bidPdf, ocr, ocrOpts) : null,
     ]);
     const { requirements, findings } = await runBlind(tender.pages, bid?.pages ?? null, llm);
-    // Grouping is a convenience: if it fails, show the findings ungrouped.
-    const groups = findings ? await groupByCause(findings, requirements, llm).catch((e) => {
-      console.error("grouping failed", e);
-      return [];
-    }) : [];
+    // Grouping is for the bidder's view only, so it stays out of runBlind (replay scoring is per requirement).
+    const groups = findings ? await groupProblems(requirements, findings, llm) : null;
     return Response.json({
       tenderPages: tender.pages.length, bidPages: bid?.pages.length ?? null, requirements, findings, groups,
       ocr: { tender: note(tender.report), bid: bid ? note(bid.report) : null },
