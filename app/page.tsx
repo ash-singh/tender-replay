@@ -6,6 +6,13 @@ import { TrustBadges } from "./TrustBadges";
 
 export const dynamic = "force-dynamic";
 
+// Fade the picture's edges into the section, so no rectangle shows where the JPEG background differs slightly.
+const HERO_FADE = {
+  maskImage: "linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent)",
+  maskComposite: "intersect",
+  WebkitMaskComposite: "source-in",
+} as const;
+
 const STEPS = [
   ["Upload", "The tender as a PDF, and your draft bid if you have one."],
   ["Get a verdict", "With your bid: ready to submit or not, and Bid readiness out of 100. Tender alone: a checklist of every requirement."],
@@ -16,10 +23,12 @@ export default async function Home() {
   const cases = await listCases();
   return (
     <main>
-      <section className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-5xl px-4 py-16 sm:py-20">
+      {/* The hero picture's background is #f0f4f7; the section uses the same colour so the picture has no edge. */}
+      <section className="border-b border-slate-200 bg-[#f0f4f7]">
+        <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 py-14 sm:py-20 md:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
+          <div>
           <p className="text-sm font-semibold tracking-wide text-brand-600 uppercase">Tender compliance check</p>
-          <h1 className="mt-3 max-w-3xl text-4xl font-bold tracking-tight text-brand-900 sm:text-5xl">
+          <h1 className="mt-3 max-w-3xl text-4xl font-bold tracking-tight text-brand-900 sm:text-5xl md:text-4xl lg:text-5xl">
             Find what could lose you the tender, before you submit.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-600">
@@ -37,6 +46,10 @@ export default async function Home() {
             )}
           </div>
           <TrustBadges className="mt-8" />
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/visuals/hero.jpg" alt="" aria-hidden="true" width={1200} height={984}
+            className="mx-auto w-full max-w-sm select-none md:max-w-none" style={HERO_FADE} />
         </div>
       </section>
 
