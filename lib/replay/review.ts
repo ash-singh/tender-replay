@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { callClaude, type CallJson } from "./llm";
 import { pdfBytesToPages } from "./ingest";
+import { fetchPdf, LinkError, type FetchDeps } from "./fetch-pdf";
 import { runBlind } from "./pipeline";
 import type { Page } from "./schemas";
 
@@ -45,7 +46,11 @@ function checkAccess(given: FormDataEntryValue | null, { code, production }: Acc
 
 async function readPdf(file: File, label: string, maxBytes: number, maxPages: number): Promise<Page[]> {
   if (file.size > maxBytes) throw new Rejection(413, `The ${label} is over ${Math.round(maxBytes / 1024 / 1024)} MB.`);
-  const bytes = new Uint8Array(await file.arrayBuffer());
+  return bytesToPages(new Uint8Array(await file.arrayBuffer()), label, maxPages);
+}
+
+/** The checks every tender or bid goes through, however its bytes arrived. */
+async function bytesToPages(bytes: Uint8Array, label: string, maxPages: number): Promise<Page[]> {
   if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") throw new Rejection(415, `The ${label} must be a PDF file.`);
   let pages: Page[];
   try {
@@ -64,8 +69,9 @@ async function readPdf(file: File, label: string, maxBytes: number, maxPages: nu
  *  Every rejection happens before any Claude call. */
 export async function handleReview(
   req: Request,
-  { llm = callClaude, limiter = appLimiter, limits = {}, access = envAccess() }: {
+  { llm = callClaude, limiter = appLimiter, limits = {}, access = envAccess(), fetchDeps = {} }: {
     llm?: CallJson; limiter?: { take(): boolean }; limits?: Partial<typeof LIMITS>; access?: Access;
+    fetchDeps?: FetchDeps;
   } = {},
 ): Promise<Response> {
   const lim = { ...LIMITS, ...limits };
@@ -73,16 +79,22 @@ export async function handleReview(
     const form = await req.formData();
     checkAccess(form.get("accessCode"), access);
     const tenderFile = form.get("tender");
-    if (!(tenderFile instanceof File) || tenderFile.size === 0) throw new Rejection(400, "Upload the tender as a PDF.");
+    const tenderUrl = form.get("tenderUrl");
     const bidFile = form.get("bid");
-    const tender = await readPdf(tenderFile, "tender", lim.maxBytes, lim.maxTenderPages);
+    let tender: Page[];
+    if (typeof tenderUrl === "string" && tenderUrl) {
+      tender = await bytesToPages(await fetchPdf(tenderUrl, fetchDeps), "tender", lim.maxTenderPages);
+    } else {
+      if (!(tenderFile instanceof File) || tenderFile.size === 0) throw new Rejection(400, "Upload the tender as a PDF.");
+      tender = await readPdf(tenderFile, "tender", lim.maxBytes, lim.maxTenderPages);
+    }
     const bid = bidFile instanceof File && bidFile.size > 0
       ? await readPdf(bidFile, "draft bid", lim.maxBytes, lim.maxBidPages) : null;
     if (!limiter.take()) throw new Rejection(429, "Too many reviews this hour. Try again later.");
     const { requirements, findings } = await runBlind(tender, bid, llm);
     return Response.json({ tenderPages: tender.length, bidPages: bid?.length ?? null, requirements, findings });
   } catch (e) {
-    if (e instanceof Rejection) return Response.json({ error: e.message }, { status: e.status });
+    if (e instanceof Rejection || e instanceof LinkError) return Response.json({ error: e.message }, { status: e.status });
     console.error("review failed", e);
     return Response.json({ error: "The review failed. Try again." }, { status: 502 });
   }
