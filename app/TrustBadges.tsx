@@ -1,0 +1,19 @@
+const BADGES = [
+  ["M12 3l7 3v5c0 4.5-3 8.3-7 9.5C8 19.3 5 15.5 5 11V6l7-3z", "Nothing you upload is stored"],
+  ["M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4", "Every finding cites its tender page"],
+  ["M8 11V8a4 4 0 118 0v3M6 11h12v9H6z", "Access by code only"],
+] as const;
+
+/** Small reassurance badges, shown near the call to action and the upload form. */
+export function TrustBadges({ className = "" }: { className?: string }) {
+  return (
+    <ul className={`flex flex-wrap gap-2 ${className}`}>
+      {BADGES.map(([d, text]) => (
+        <li key={text} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600">
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 text-brand-600" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+          {text}
+        </li>
+      ))}
+    </ul>
+  );
+}
