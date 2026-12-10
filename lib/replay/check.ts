@@ -33,7 +33,7 @@ export const hasUnreadablePage = (pages: Page[]) => pages.some((p) => UNREADABLE
 /** OCR marks a single word or passage it cannot read with "[illegible]". */
 const ILLEGIBLE_PASSAGE = /\[illegible\]/;
 
-/** "Cannot verify (page illegible)" is only true when a bid page really could not be read, or when the finding cites
+/** "Page unreadable" (unverifiable) is only true when a bid page really could not be read, or when the finding cites
  *  a page with an illegible passage. Otherwise the model meant "cannot tell from the bid": say that instead, so it
  *  is not shown as an unreadable scan. */
 export function guardUnverifiable(findings: Finding[], bidPages: Page[]): Finding[] {

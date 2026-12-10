@@ -10,9 +10,9 @@ const LABEL: Record<string, [string, string, string]> = {
   non_compliant: ["Does not comply", "bg-red-50 text-red-800 ring-red-200", "✕"],
   missing: ["Missing", "bg-red-50 text-red-800 ring-red-200", "✕"],
   partial: ["Partly met", "bg-amber-50 text-amber-800 ring-amber-200", "!"],
-  unverifiable: ["Cannot verify (page illegible)", "bg-slate-100 text-slate-700 ring-slate-200", "?"],
+  unverifiable: ["Page unreadable", "bg-slate-100 text-slate-700 ring-slate-200", "?"],
   not_checked: ["Not checked", "bg-slate-100 text-slate-700 ring-slate-200", "?"],
-  cannot_check: ["Can't check from the bid", "bg-slate-100 text-slate-700 ring-slate-200", "?"],
+  cannot_check: ["Can't check", "bg-slate-100 text-slate-700 ring-slate-200", "?"],
   met: ["Met", "bg-emerald-50 text-emerald-800 ring-emerald-200", "✓"],
 };
 const kind = (f: Finding) => (f.reason === NOT_CHECKED ? "not_checked" : isCannotCheck(f) ? "cannot_check" : f.status);
@@ -177,14 +177,15 @@ export default function ReviewForm({ codeRequired }: { codeRequired: boolean }) 
 
 /** Scanned pages: how many were read with OCR, which could not be, and how many signature pages were checked. */
 function OcrNotes({ ocr }: { ocr: { tender: OcrNote; bid: OcrNote | null } }) {
-  const pages = (n: number) => `${n} page${n === 1 ? "" : "s"}`;
+  const pages = (n: number) => (n === 1 ? "1 page" : `${n} pages`);
+  const were = (n: number) => (n === 1 ? "was" : "were");
   const lines = ([["tender", ocr.tender], ["draft bid", ocr.bid]] as const).flatMap(([label, n]) => {
     if (!n) return [];
     const out: string[] = [];
-    if (n.read) out.push(`${pages(n.read)} of the ${label} were scans, read with OCR: check names, dates and figures on them against the original.`);
-    if (n.skipped.length) out.push(`${pages(n.skipped.length)} of the ${label} were scans not read (limit reached): p.${n.skipped.join(", ")}.`);
+    if (n.read) out.push(`${pages(n.read)} of the ${label} ${were(n.read)} scanned and read with OCR: check names, dates and figures on them against the original.`);
+    if (n.skipped.length) out.push(`${pages(n.skipped.length)} of the ${label} ${were(n.skipped.length)} scanned but not read (limit reached): p.${n.skipped.join(", ")}.`);
     if (n.failed.length) out.push(`Scanned ${n.failed.length === 1 ? "page" : "pages"} of the ${label} could not be read: p.${n.failed.join(", ")}.`);
-    if (n.marked) out.push(`${pages(n.marked)} of the ${label} with a pasted signature or stamp were checked visually.`);
+    if (n.marked) out.push(`${pages(n.marked)} of the ${label} with a pasted signature or stamp ${were(n.marked)} checked visually.`);
     return out;
   });
   if (!lines.length) return null;
