@@ -1,5 +1,22 @@
 // Imported by the /review client page: depend on schemas only, nothing that touches node:fs.
-import { NOT_CHECKED, type Finding, type Requirement } from "./schemas";
+import { NOT_CHECKED, type Finding, type ProblemGroup, type Requirement } from "./schemas";
+
+/** A finding the bidder has to act on: not met, and actually checked. */
+export const isProblem = (f: Finding) => f.status !== "met" && f.reason !== NOT_CHECKED;
+
+/** Make grouping safe: every problem id in exactly one group. Unknown ids are dropped, an id in two groups stays
+ *  in the first, empty groups are dropped, and a problem left out becomes its own group. */
+export function fixGroups(problemIds: string[], raw: ProblemGroup[], titleFor: (id: string) => string): ProblemGroup[] {
+  const left = new Set(problemIds);
+  const out: ProblemGroup[] = [];
+  for (const g of raw) {
+    const reqIds = [...new Set(g.reqIds)].filter((id) => left.has(id));
+    reqIds.forEach((id) => left.delete(id));
+    if (reqIds.length) out.push({ title: g.title.trim() || titleFor(reqIds[0]), reqIds });
+  }
+  for (const id of problemIds) if (left.has(id)) out.push({ title: titleFor(id), reqIds: [id] });
+  return out;
+}
 
 export type Summary = { exclusion: Finding[]; points: Finding[]; notChecked: Finding[]; met: Finding[] };
 
