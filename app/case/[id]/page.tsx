@@ -42,7 +42,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
       <h1 className="mt-2 text-2xl font-bold">{r.meta.title}</h1>
       <p className="text-sm text-slate-500">{r.meta.buyer} · tender {r.tenderPages} p · bid {r.bidPages} p · {r.requirements.length} requirements extracted · {flags} flags</p>
 
-      <h2 className="mt-8 text-lg font-semibold">Scorecard vs. real outcome</h2>
+      <h2 className="mt-8 text-lg font-semibold">How accurate the AI was</h2>
       <div className={`mt-3 grid grid-cols-2 gap-3 ${hasHuman ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
         <Stat label="Recall" value={pct(s.recall)} sub={`${s.tp} of ${s.tp + s.fn} known issues caught`} />
         <Stat label="Precision" value={pct(s.precision)} sub={`${s.fp} false alarms`} />

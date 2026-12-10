@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NOT_CHECKED, type Finding, type ProblemGroup, type Requirement } from "@/lib/replay/schemas";
-import { headline, summarise, type IssueGroup } from "@/lib/replay/summary";
+import { headline, summarise, verdict, type IssueGroup, type Verdict } from "@/lib/replay/summary";
 
 const LABEL: Record<string, [string, string]> = {
   non_compliant: ["Does not comply", "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300"],
@@ -100,6 +100,12 @@ export default function ReviewPage() {
   );
 }
 
+const TONE: Record<Verdict["tone"], string> = {
+  red: "border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200",
+  amber: "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200",
+  green: "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200",
+};
+
 const SECTIONS = [
   { key: "exclusion", title: "Could get your bid thrown out", cls: "text-red-700 dark:text-red-400" },
   { key: "points", title: "Will cost you points", cls: "text-amber-700 dark:text-amber-400" },
@@ -110,6 +116,9 @@ const SECTIONS = [
 function Findings({ review, findings }: { review: Review; findings: Finding[] }) {
   const req = new Map(review.requirements.map((q) => [q.id, q]));
   const summary = summarise(review.requirements, findings, review.groups);
+  const v = verdict(summary);
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => { top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [review]);
   // Problems come as issues (groups); not-checked and met rows stay flat, one issue each.
   const asIssues = (key: (typeof SECTIONS)[number]["key"]): IssueGroup[] =>
     key === "exclusion" || key === "points" ? summary[key] : summary[key].map((f) => ({ title: "", findings: [f] }));
@@ -126,8 +135,14 @@ function Findings({ review, findings }: { review: Review; findings: Finding[] })
   };
   return (
     <section className="mt-8">
-      <h2 className="text-lg font-semibold">{headline(summary)}</h2>
-      <p className="text-sm text-slate-500">Checked against {findings.length} requirements · bid {review.bidPages} pages. AI can miss things: read the tender too.</p>
+      <div ref={top} className={`scroll-mt-4 rounded-lg border p-5 ${TONE[v.tone]}`}>
+        <p className="text-xs font-medium uppercase tracking-wide opacity-80">Verdict</p>
+        <p className="mt-1 text-2xl font-bold">{v.title}</p>
+        {v.readiness !== null && <p className="mt-1 text-sm">Bid readiness {v.readiness}/100</p>}
+        {v.caution && <p className="mt-2 text-sm opacity-80">AI can miss things. Read the tender too.</p>}
+      </div>
+      <h2 className="mt-6 text-lg font-semibold">{headline(summary)}</h2>
+      <p className="text-sm text-slate-500">Checked against {findings.length} requirements · bid {review.bidPages} pages.{!v.caution && " AI can miss things: read the tender too."}</p>
       {SECTIONS.filter(({ key }) => summary[key].length > 0).map(({ key, title, cls }) => (
         <div key={key} className="mt-6">
           <h3 className={`font-semibold ${cls}`}>{title} ({summary[key].length})</h3>
