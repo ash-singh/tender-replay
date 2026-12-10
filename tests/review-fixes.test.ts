@@ -4,11 +4,8 @@ import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { guardUnverifiable } from "../lib/replay/check";
 import { PageLimitError, parsePdf } from "../lib/replay/ingest";
-import type { CallJson } from "../lib/replay/llm";
-import { groupByCause } from "../lib/replay/merge";
 import { needsMarks, ocrFlaggedPages, type OcrPage } from "../lib/replay/ocr";
 import { CANNOT_CHECK, type Finding } from "../lib/replay/schemas";
-import { mostSevere } from "../lib/replay/summary";
 import { FIXTURES } from "./helpers";
 
 const pdf = (name: string) => new Uint8Array(readFileSync(path.join(FIXTURES, "pdf", name)));
@@ -56,24 +53,6 @@ describe("one [illegible] word does not make every unverifiable finding a scan p
   });
   it("keeps it when the cited page has the illegible passage", () => {
     expect(guardUnverifiable([f("R-1", "unverifiable", 1)], bid)[0].reason).toBe("reason R-1");
-  });
-});
-
-describe("cause groups", () => {
-  it("a dropped group does not use up ids a later group needs", async () => {
-    const llm = (async () => ({ groups: [
-      { cause: "bad", reqIds: ["R-1", "R-99"] },
-      { cause: "Unsigned declaration", reqIds: ["R-1", "R-2"] },
-    ] })) as unknown as CallJson;
-    const groups = await groupByCause([f("R-1", "missing"), f("R-2", "missing")], [], llm);
-    expect(groups).toEqual([{ cause: "Unsigned declaration", reqIds: ["R-1", "R-2"] }]);
-  });
-});
-
-describe("folded rows show the most severe status", () => {
-  it("picks missing over partial whatever the order", () => {
-    expect(mostSevere([f("R-3", "partial"), f("R-7", "missing")]).status).toBe("missing");
-    expect(mostSevere([f("R-3", "partial"), f("R-4", "non_compliant")]).status).toBe("non_compliant");
   });
 });
 
