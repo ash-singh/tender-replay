@@ -47,6 +47,10 @@ export const HumanReview = z.object({
 });
 export type HumanReview = z.infer<typeof HumanReview>;
 
+/** No human baseline yet: either no review, or the stand-in file whose reviewer starts with "placeholder". */
+export const isPlaceholderReview = (hr: HumanReview | null): boolean =>
+  !hr || hr.reviewer.trim().toLowerCase().startsWith("placeholder");
+
 export const Match = z.object({ issueId: z.string(), reqId: z.string() });
 export type Match = z.infer<typeof Match>;
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { listCases } from "@/lib/replay/cases";
+import { replayEnabled } from "@/lib/replay/run";
 import { RunButton } from "./RunButton";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ export default async function Home() {
             <div className="text-sm text-slate-500">{c.buyer}</div>
             <div className="mt-3 flex items-center gap-3">
               {c.hasResult && <Link className="text-sm font-medium underline" href={`/case/${c.id}`}>View scorecard →</Link>}
-              <RunButton caseId={c.id} label={c.hasResult ? "Re-run" : "Run replay"} />
+              {replayEnabled() && <RunButton caseId={c.id} label={c.hasResult ? "Re-run" : "Run replay"} />}
             </div>
           </li>
         ))}

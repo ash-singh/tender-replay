@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadResult } from "@/lib/replay/cases";
+import { isPlaceholderReview } from "@/lib/replay/schemas";
 import { MINUTES_PER_PAGE } from "@/lib/replay/score";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   const issue = new Map(r.answerKey.issues.map((i) => [i.id, i]));
   const matchByIssue = new Map(s.caught.map((m) => [m.issueId, m.reqId]));
   const flags = r.findings.filter((f) => f.status !== "met").length;
+  const hasHuman = !isPlaceholderReview(r.humanReview);
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
@@ -41,14 +43,14 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
       <p className="text-sm text-slate-500">{r.meta.buyer} · tender {r.tenderPages} p · bid {r.bidPages} p · {r.requirements.length} requirements extracted · {flags} flags</p>
 
       <h2 className="mt-8 text-lg font-semibold">Scorecard vs. real outcome</h2>
-      <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className={`mt-3 grid grid-cols-2 gap-3 ${hasHuman ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
         <Stat label="Recall" value={pct(s.recall)} sub={`${s.tp} of ${s.tp + s.fn} known issues caught`} />
         <Stat label="Precision" value={pct(s.precision)} sub={`${s.fp} false alarms`} />
-        <Stat label="Human recall" value={s.humanRecall == null ? "–" : pct(s.humanRecall)} sub={r.humanReview ? `${r.humanReview.minutes}-min manual review` : "no human baseline"} />
+        {hasHuman && <Stat label="Human recall" value={s.humanRecall == null ? "–" : pct(s.humanRecall)} sub={r.humanReview ? `${r.humanReview.minutes}-min manual review` : "no human baseline"} />}
         <Stat label="Hours saved" value={(s.manualHours - s.aiMinutes / 60).toFixed(1)} sub={`${s.manualHours.toFixed(1)} h manual (${MINUTES_PER_PAGE} min/page) vs ${s.aiMinutes.toFixed(1)} min AI`} />
       </div>
 
-      {s.humanMissedAiCaught.length > 0 && (
+      {hasHuman && s.humanMissedAiCaught.length > 0 && (
         <section className="mt-8 rounded-lg border-2 border-violet-500 p-5">
           <h2 className="text-lg font-semibold text-violet-700 dark:text-violet-300">Humans missed it. The AI didn’t.</h2>
           {s.humanMissedAiCaught.map((iid) => {
