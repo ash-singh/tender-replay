@@ -100,11 +100,72 @@ describe("tender link address safety", () => {
     expect(await refused("https://a.example/1", deps)).toMatch(/too many redirects/);
   });
 
+  it("knows public from private addresses (v4 and v6 lists kept apart)", () => {
+    expect(isPublicIp("93.184.216.34")).toBe(true);
+  });
+
   it("knows public from private addresses", () => {
     expect(isPublicIp("8.8.8.8")).toBe(true);
     expect(isPublicIp("2606:4700:4700::1111")).toBe(true);
     expect(isPublicIp("192.168.1.1")).toBe(false);
     expect(isPublicIp("172.20.0.1")).toBe(false);
     expect(isPublicIp("::ffff:10.0.0.1")).toBe(false);
+  });
+});
+
+const URL1 = "https://example.gov/t.pdf";
+const one = (make: () => Response | Promise<Response>) => {
+  const fetchImpl = (async () => make()) as typeof fetch;
+  return { fetchImpl, lookup: async () => ["93.184.216.34"] } satisfies FetchDeps;
+};
+
+describe("tender link download limits and errors", () => {
+  it("refuses a Content-Length over the cap before reading the body", async () => {
+    let read = false;
+    const body = new ReadableStream({ pull() { read = true; } }, { highWaterMark: 0 });
+    const deps = { ...one(() => new Response(body, { headers: { "content-length": "500" } })), maxBytes: 100 };
+    await refused(URL1, deps, 413);
+    expect(read).toBe(false);
+  });
+
+  it("stops reading a body with no Content-Length once it passes the cap", async () => {
+    let cancelled = false;
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(c) { if (sent >= 200) return c.close(); sent += 50; c.enqueue(new Uint8Array(50)); },
+      cancel() { cancelled = true; },
+    }, { highWaterMark: 0 });
+    await refused(URL1, { ...one(() => new Response(body)), maxBytes: 100 }, 413);
+    expect(cancelled).toBe(true);
+    expect(sent).toBeLessThan(200);
+  });
+
+  it("gives up on a server that never answers", async () => {
+    const fetchImpl = ((_u: string, init?: RequestInit) => new Promise((_, reject) => {
+      init?.signal?.addEventListener("abort", () => reject(init.signal!.reason));
+    })) as typeof fetch;
+    const msg = await refused(URL1, { fetchImpl, lookup: async () => ["93.184.216.34"], timeoutMs: 50 }, 504);
+    expect(msg).toMatch(/took too long/);
+  });
+
+  for (const s of [401, 403]) {
+    it(`explains a ${s} as needing a login`, async () => {
+      expect(await refused(URL1, one(() => new Response("no", { status: s })), 422)).toMatch(/login/);
+    });
+  }
+
+  it("explains a 404 as not found", async () => {
+    expect(await refused(URL1, one(() => new Response("no", { status: 404 })), 422)).toMatch(/not found/);
+  });
+
+  it("explains a network error as unreachable", async () => {
+    const deps = one(() => { throw new TypeError("fetch failed"); });
+    expect(await refused(URL1, deps, 422)).toMatch(/could not be reached/);
+  });
+
+  it("explains an HTML page as a likely portal page", async () => {
+    const msg = await refused(URL1, one(() => new Response("<!doctype html><html>portal</html>", { status: 200 })), 415);
+    expect(msg).toMatch(/portal page/);
+    expect(msg).toMatch(/upload/);
   });
 });
