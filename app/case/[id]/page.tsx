@@ -14,8 +14,9 @@ const STATUS: Record<string, string> = {
   partial: "bg-amber-50 text-amber-800 ring-amber-200",
   missing: "bg-red-50 text-red-800 ring-red-200",
   non_compliant: "bg-red-50 text-red-800 ring-red-200",
+  unverifiable: "bg-slate-50 text-slate-700 ring-slate-200",
 };
-const STATUS_LABEL: Record<string, string> = { met: "✓ Met", partial: "! Partly met", missing: "✕ Missing", non_compliant: "✕ Does not comply" };
+const STATUS_LABEL: Record<string, string> = { met: "✓ Met", partial: "! Partly met", missing: "✕ Missing", non_compliant: "✕ Does not comply", unverifiable: "? Cannot verify" };
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -36,7 +37,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   const fnd = new Map(r.findings.map((f) => [f.reqId, f]));
   const issue = new Map(r.answerKey.issues.map((i) => [i.id, i]));
   const matchByIssue = new Map(s.caught.map((m) => [m.issueId, m.reqId]));
-  const flags = r.findings.filter((f) => f.status !== "met").length;
+  const flags = r.findings.filter((f) => f.status !== "met" && f.status !== "unverifiable").length;
   const hasHuman = !isPlaceholderReview(r.humanReview);
 
   return (

@@ -2,8 +2,9 @@ import { z } from "zod";
 import { callJson, JUDGE_MODEL, type CallJson } from "./llm";
 import { Match, NOT_CHECKED, type AnswerKey, type Finding, type HumanReview, type Requirement, type Scorecard } from "./schemas";
 
-/** A flag is a real claim that the bid falls short; a requirement the checker skipped is not one. */
-export const isFlag = (f: Finding) => f.status !== "met" && f.reason !== NOT_CHECKED;
+/** A flag is a real claim that the bid falls short; a requirement the checker skipped, or could not verify
+ *  because the page was unreadable, is not one. */
+export const isFlag = (f: Finding) => f.status !== "met" && f.status !== "unverifiable" && f.reason !== NOT_CHECKED;
 
 /** Opus judge: which flagged finding (if any) describes each known issue. Never seen by extract/check. */
 export async function matchIssues(findings: Finding[], reqs: Requirement[], key: AnswerKey, llm: CallJson = callJson): Promise<Match[]> {

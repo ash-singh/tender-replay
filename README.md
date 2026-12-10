@@ -13,9 +13,9 @@ Live: https://web-production-ccbdc29d.up.railway.app (if the access code is swit
 > The code still says "replay" internally (repo, package, `lib/replay/`, Railway project), after the product's earlier name, Tender Replay.
 
 ## How it works
-1. **Ingest:** tender + bid (PDF, or `.md` with `---page---` separators for test cases) → page-tagged text.
+1. **Ingest:** tender + bid (PDF, or `.md` with `---page---` separators for test cases; scanned pages are OCR'd, see below) → page-tagged text.
 2. **Extract (blind):** Claude Sonnet 5.5 lists the tender's requirements (eligibility, documents, format, technical, commercial, deadlines) with source pages, and whether missing each one could exclude you or costs points.
-3. **Check (blind):** each requirement → `met | partial | missing | non_compliant`, with a verbatim quote from the bid.
+3. **Check (blind):** each requirement → `met | partial | missing | non_compliant | unverifiable`, with a verbatim quote from the bid.
 4. **Group and verdict:** problems are grouped into issues, sorted into "could exclude you" and "costs points", and the verdict and bid readiness are computed in code.
 
 Structured output uses the Claude API's `output_config.format` with zod schemas (`lib/replay/schemas.ts`). Uploaded bids are read in memory and never stored or cached.
@@ -24,6 +24,13 @@ Structured output uses the Claude API's `output_config.format` with zod schemas 
 The same pipeline runs blind over a test case whose flaws we already know, then is scored against them. Only after the check is `answer_key.json` loaded: Claude Opus 5.5 matches the issues raised to the known flaws → caught, missed, false alarms (precision, recall, F1), plus hours saved and a human-review baseline. These replay runs are cached in `.cache/` so re-runs are instant.
 
 - `demo-grounds-maintenance`: a **synthetic** tender and bid with 8 planted flaws (fictional buyer and bidder).
+
+## Scanned pages (OCR)
+A page with under 50 letters of text (page-number stamps ignored) but an image, or many drawn paths, is treated as a scan. Each one is sent on its own, as a one-page PDF, to Claude Sonnet 5.5 for a verbatim transcription that also marks `[signature present]`, `[signature line empty]`, `[stamp/seal present]` and handwriting. Up to 4 at a time and at most 80 per document; the text is tagged `[OCR page N]` and keeps its page number. Pages over the cap, or whose OCR fails, are marked unreadable, and requirements whose evidence is on them show under "Could not verify" with a "Page unreadable" badge, never as missing. Uploads are OCR'd only after the access code and hourly cap pass; replay runs cache OCR in `.cache/`.
+
+Bid pages that have their own text, a signature block (whole words such as "Signature", "signed", "stamp", "podpis") and an image are also shown to Claude, which reports only signature, empty-signature-line and stamp markers (at most 60 pages; never the tender). The page keeps its text and gets a `[Visual check of page N]` line, so a signature pasted as an image is no longer reported as missing.
+
+Check what a PDF gives: `npx tsx --env-file=.env.local scripts/ocr-check.ts <file.pdf>` (add `--dry` to list scanned pages without calling Claude).
 
 ## Run
 ```bash

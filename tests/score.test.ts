@@ -37,4 +37,8 @@ describe("computeScore", () => {
     expect(s.falseAlarms).toEqual([]);
     expect(s.fp).toBe(0);
   });
+  it("does not count a finding on an unreadable page as a false alarm", () => {
+    const s = computeScore({ findings: [f("R-8", "unverifiable")], key, matches: [], human: null, pages: 0, aiMinutes: 0 });
+    expect(s.falseAlarms).toEqual([]);
+  });
 });

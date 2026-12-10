@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { headline, summarise, verdict } from "../lib/replay/summary";
-import { NOT_CHECKED, type Finding, type Requirement } from "../lib/replay/schemas";
+import { CANNOT_CHECK, NOT_CHECKED, type Finding, type Requirement } from "../lib/replay/schemas";
 
 const req = (id: string, consequence: Requirement["consequence"]): Requirement =>
   ({ id, text: id, category: "eligibility", consequence, sourcePage: 1, evidenceNeeded: "" });
@@ -94,5 +94,23 @@ describe("verdict", () => {
   });
   it("green when everything checked is met", () => {
     expect(v(many(5, "met"))).toEqual({ tone: "green", title: "Ready to submit", caution: false, readiness: 100 });
+  });
+});
+
+describe("unreadable pages", () => {
+  it("puts unverifiable findings in their own list, never among problems or groups", () => {
+    const s = summarise(requirements, [fnd("R-1", "unverifiable"), fnd("R-2", "missing")], [{ title: "Both", reqIds: ["R-1", "R-2"] }]);
+    expect(s.unverifiable.map((f) => f.reqId)).toEqual(["R-1"]);
+    expect(s.exclusion.map((g) => g.findings.map((f) => f.reqId))).toEqual([["R-2"]]);
+    expect(headline(s)).toBe("1 could exclude you · 0 could cost you points · 1 could not be verified");
+  });
+  it("puts what cannot be checked from the bid with not checked, not with unreadable pages", () => {
+    const s = summarise(requirements, [fnd("R-1", "unverifiable", `${CANNOT_CHECK}: submitted via the portal`)]);
+    expect(s.notChecked.map((f) => f.reqId)).toEqual(["R-1"]);
+    expect(s.unverifiable).toEqual([]);
+  });
+  it("is never green while a page could not be read, and unreadable pages do not lower readiness", () => {
+    const s = summarise([req("R-1", "exclusion"), req("R-2", "exclusion")], [fnd("R-1", "met"), fnd("R-2", "unverifiable")]);
+    expect(verdict(s)).toEqual({ tone: "amber", title: "Nearly ready: 1 requirement could not be verified (unreadable page)", caution: true, readiness: 100 });
   });
 });

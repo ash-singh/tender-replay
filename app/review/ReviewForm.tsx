@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { NOT_CHECKED, type Finding, type ProblemGroup, type Requirement } from "@/lib/replay/schemas";
+import { isCannotCheck, NOT_CHECKED, type Finding, type ProblemGroup, type Requirement } from "@/lib/replay/schemas";
 import { summarise, verdict, type IssueGroup, type Verdict } from "@/lib/replay/summary";
 import { checkPdf, fileSize } from "@/lib/replay/upload";
 import { TrustBadges } from "../TrustBadges";
@@ -10,14 +10,19 @@ const LABEL: Record<string, [string, string, string]> = {
   non_compliant: ["Does not comply", "bg-red-50 text-red-800 ring-red-200", "✕"],
   missing: ["Missing", "bg-red-50 text-red-800 ring-red-200", "✕"],
   partial: ["Partly met", "bg-amber-50 text-amber-800 ring-amber-200", "!"],
+  unverifiable: ["Page unreadable", "bg-slate-100 text-slate-700 ring-slate-200", "?"],
   not_checked: ["Not checked", "bg-slate-100 text-slate-700 ring-slate-200", "?"],
+  cannot_check: ["Can't check", "bg-slate-100 text-slate-700 ring-slate-200", "?"],
   met: ["Met", "bg-emerald-50 text-emerald-800 ring-emerald-200", "✓"],
 };
-const kind = (f: Finding) => (f.reason === NOT_CHECKED ? "not_checked" : f.status);
+const kind = (f: Finding) => (f.reason === NOT_CHECKED ? "not_checked" : isCannotCheck(f) ? "cannot_check" : f.status);
+
+/** What /api/review says about scanned pages of one document. */
+type OcrNote = { read: number; skipped: number[]; failed: number[]; marked?: number };
 
 type Review = {
   tenderPages: number; bidPages: number | null; requirements: Requirement[]; findings: Finding[] | null;
-  groups?: ProblemGroup[] | null;
+  groups?: ProblemGroup[] | null; ocr?: { tender: OcrNote; bid: OcrNote | null };
 };
 
 /** A PDF field you can drop a file on or click to browse. The real file input stays in the form (visually hidden),
@@ -160,12 +165,34 @@ export default function ReviewForm({ codeRequired }: { codeRequired: boolean }) 
         {err && <p role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">{err}</p>}
       </form>
 
+      {review?.ocr && <OcrNotes ocr={review.ocr} />}
       {review?.findings && <Findings review={review} findings={review.findings} />}
 
       {review && (
         <Requirements requirements={review.requirements} tenderPages={review.tenderPages} collapsed={!!review.findings} />
       )}
     </main>
+  );
+}
+
+/** Scanned pages: how many were read with OCR, which could not be, and how many signature pages were checked. */
+function OcrNotes({ ocr }: { ocr: { tender: OcrNote; bid: OcrNote | null } }) {
+  const pages = (n: number) => (n === 1 ? "1 page" : `${n} pages`);
+  const were = (n: number) => (n === 1 ? "was" : "were");
+  const lines = ([["tender", ocr.tender], ["draft bid", ocr.bid]] as const).flatMap(([label, n]) => {
+    if (!n) return [];
+    const out: string[] = [];
+    if (n.read) out.push(`${pages(n.read)} of the ${label} ${were(n.read)} scanned and read with OCR: check names, dates and figures on them against the original.`);
+    if (n.skipped.length) out.push(`${pages(n.skipped.length)} of the ${label} ${were(n.skipped.length)} scanned but not read (limit reached): p.${n.skipped.join(", ")}.`);
+    if (n.failed.length) out.push(`Scanned ${n.failed.length === 1 ? "page" : "pages"} of the ${label} could not be read: p.${n.failed.join(", ")}.`);
+    if (n.marked) out.push(`${pages(n.marked)} of the ${label} with a pasted signature or stamp ${were(n.marked)} checked visually.`);
+    return out;
+  });
+  if (!lines.length) return null;
+  return (
+    <div className="mt-6 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm text-slate-600 shadow-sm">
+      {lines.map((l) => <p key={l}>{l}</p>)}
+    </div>
   );
 }
 
@@ -212,6 +239,7 @@ const TONE: Record<Verdict["tone"], string> = {
 const SECTIONS = [
   { key: "exclusion", title: "Could get your bid thrown out", cls: "text-red-700", collapsed: false },
   { key: "points", title: "Will cost you points", cls: "text-amber-700", collapsed: false },
+  { key: "unverifiable", title: "Could not verify: the page could not be read", cls: "text-slate-600", collapsed: false },
   { key: "notChecked", title: "Not checked", cls: "text-slate-600", collapsed: false },
   { key: "met", title: "Met", cls: "text-emerald-700", collapsed: true },
 ] as const;
@@ -265,7 +293,7 @@ function Findings({ review, findings }: { review: Review; findings: Finding[] })
   const v = verdict(summary);
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => { top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [review]);
-  // Problems come as issues (groups); not-checked and met rows stay flat, one issue each.
+  // Problems come as issues (groups); unverifiable, not-checked and met rows stay flat, one issue each.
   const asIssues = (key: (typeof SECTIONS)[number]["key"]): IssueGroup[] =>
     key === "exclusion" || key === "points" ? summary[key] : summary[key].map((f) => ({ title: "", findings: [f] }));
   const shown = SECTIONS.filter(({ key }) => summary[key].length > 0);

@@ -27,7 +27,9 @@ export function normaliseRequirement(raw: unknown): Requirement {
   return Requirement.parse({ ...(raw as object), consequence });
 }
 
-export const Status = z.enum(["met", "partial", "missing", "non_compliant"]);
+/** unverifiable: the evidence is on a page that could not be read (illegible scan, OCR skipped or failed).
+ *  Not a claim that the bid is wrong, so it is never counted as a flag. */
+export const Status = z.enum(["met", "partial", "missing", "non_compliant", "unverifiable"]);
 // Field order matters: structured output is generated in this order, so evidence and reasoning come before the verdict.
 export const Finding = z.object({
   reqId: z.string(),
@@ -44,6 +46,12 @@ export type ProblemGroup = z.infer<typeof ProblemGroup>;
 
 /** Reason given when the model returned no finding for a requirement: unknown, not a defect in the bid. */
 export const NOT_CHECKED = "Not checked: the checker returned no result for this requirement";
+
+/** Prefix for an "unverifiable" finding when no bid page was unreadable: it cannot be told from the bid at all
+ *  (an evaluation outcome, the submission channel), which is not an illegible scan. */
+export const CANNOT_CHECK = "Cannot be checked from the bid";
+export const isCannotCheck = (f: { status: string; reason: string }) =>
+  f.status === "unverifiable" && f.reason.startsWith(CANNOT_CHECK);
 
 export const Issue = z.object({
   id: z.string(), // "K-01"
