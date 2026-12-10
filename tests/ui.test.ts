@@ -18,8 +18,32 @@ describe("bid check form", () => {
   it("keeps the Check button off until the page is ready", () => {
     expect(page).toContain("disabled={busy || !ready}");
   });
-  it("shows how long the check has been running, with no made-up progress steps", () => {
-    expect(page).toContain("{elapsed}s");
+  it("shows how long the check has been running", () => {
+    expect(read("review/CheckLoader.tsx")).toContain("{elapsed}s");
+  });
+});
+
+describe("check loader", () => {
+  const form = read("review/ReviewForm.tsx");
+  const loader = read("review/CheckLoader.tsx");
+  const css = read("globals.css");
+  it("shows only while the check runs", () => {
+    expect(form).toMatch(/\{busy && <CheckLoader elapsed=\{elapsed\} hasBid=\{hasBid\} \/>\}/);
+  });
+  it("announces the message but not the ticking seconds", () => {
+    expect(loader).toMatch(/aria-live="polite"[^>]*>\{message\}</);
+    expect(loader).toContain("{elapsed}s");
+    expect(loader.match(/aria-live/g)).toHaveLength(1);
+  });
+  it("uses the hero magnifier as decoration", () => {
+    expect(loader).toMatch(/src="\/visuals\/hero-magnifier.png" alt=""/);
+  });
+  it("stops moving for people who reduce motion", () => {
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)[\s\S]*\.check-loader-glass[\s\S]*animation: none/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)[\s\S]*\.check-loader-line[\s\S]*animation: none/);
+  });
+  it("has no percentage bar", () => {
+    expect(loader).not.toMatch(/%|progress/i);
   });
 });
 

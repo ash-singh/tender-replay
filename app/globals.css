@@ -66,6 +66,55 @@ body {
   .hero-magnifier { animation: none; transform: translate(-6%, 1%); }
 }
 
+/* Check loader: the hero magnifier scans a small page while the bid check runs. */
+.check-loader-page {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 84px;
+  height: 104px;
+  padding: 12px 10px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(18 38 68 / 0.12), 0 6px 16px rgb(18 38 68 / 0.1);
+  overflow: hidden;
+}
+.check-loader-line {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--color-brand-100);
+  animation: check-loader-tick 4.2s ease-in-out infinite;
+}
+.check-loader-glass {
+  position: absolute;
+  left: 30px;
+  top: -4px;
+  width: 46px;
+  height: auto;
+  filter: drop-shadow(0 6px 6px rgb(18 38 68 / 0.2));
+  animation: check-loader-scan 4.2s ease-in-out infinite;
+}
+/* The glass moves down the page line by line, then lifts back to the top. */
+@keyframes check-loader-scan {
+  0% { transform: translate(-22px, 0) rotate(-6deg); }
+  45% { transform: translate(-2px, 34px) rotate(2deg); }
+  85% { transform: translate(-16px, 60px) rotate(-2deg); }
+  100% { transform: translate(-22px, 0) rotate(-6deg); }
+}
+/* Each line turns brand blue as the glass passes, then fades for the next sweep. */
+@keyframes check-loader-tick {
+  0%, 8% { background: var(--color-brand-100); }
+  18%, 80% { background: var(--color-brand-500); }
+  100% { background: var(--color-brand-100); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .check-loader-glass { animation: none; transform: translate(-6px, 30px); }
+  .check-loader-line { animation: none; }
+}
+
 @media print {
   body { background: #fff; }
   .no-print { display: none !important; }
