@@ -93,7 +93,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
               return (
                 <tr key={q.id} className="border-t border-slate-200 align-top dark:border-slate-800">
                   <td className="py-2 pr-3 font-mono">{q.id}</td>
-                  <td className="py-2 pr-3">{q.text}<div className="text-xs text-slate-500">{q.category}{q.mandatory ? " · mandatory" : ""}</div></td>
+                  <td className="py-2 pr-3">{q.text}<div className="text-xs text-slate-500">{q.category} · {q.consequence === "exclusion" ? "could exclude" : "points"}</div></td>
                   <td className="py-2 pr-3">{q.sourcePage}</td>
                   <td className="py-2 pr-3"><span className={`rounded px-2 py-0.5 text-xs ${STATUS[f.status]}`}>{f.status}</span>{fa && <div className="mt-1 text-xs text-slate-500">false alarm</div>}</td>
                   <td className="py-2">{f.reason}{f.bidEvidence && <div className="text-xs text-slate-500">bid p.{f.bidPage}: “{f.bidEvidence}”</div>}</td>

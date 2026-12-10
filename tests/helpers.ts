@@ -12,8 +12,8 @@ export function fakeLlm({ skip }: { skip?: string } = {}) {
     let reply: unknown;
     if (opts.model === JUDGE_MODEL) reply = { matches: [{ issueId: "K-01", reqId: "R-002" }] };
     else if (opts.user.startsWith("Tender pages:")) reply = { requirements: [
-      { text: "Bid validity of 120 days", category: "commercial", mandatory: true, sourcePage: 1, evidenceNeeded: "validity statement" },
-      { text: "Public liability insurance of at least £10m", category: "eligibility", mandatory: true, sourcePage: 2, evidenceNeeded: "insurance amount" },
+      { text: "Bid validity of 120 days", category: "commercial", consequence: "exclusion", sourcePage: 1, evidenceNeeded: "validity statement" },
+      { text: "Public liability insurance of at least £10m", category: "eligibility", consequence: "exclusion", sourcePage: 2, evidenceNeeded: "insurance amount" },
     ] };
     else reply = { findings: [
       { reqId: "R-001", status: "met", bidPage: 1, bidEvidence: "valid for 120 days", reason: "ok" },

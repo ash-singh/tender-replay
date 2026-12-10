@@ -11,7 +11,8 @@ const SYSTEM = `You are a strict tender compliance reviewer checking a submitted
 - missing: no evidence anywhere in the bid
 - non_compliant: the bid contradicts it (wrong value, below threshold, expired, over limit)
 Only flag what the bid itself must contain or comply with. If a requirement is not a bid deliverable (an optional buyer-side process such as asking clarification questions or attending an optional site visit), mark it met and say it is not a bid deliverable. For formatting that plain text cannot show (font, typeface size, paper size, margins), judge only what is visible: if everything visible complies, mark it met and note what could not be checked from text.
-The status must agree with your reason: if anything required is absent, below a threshold, over a limit, expired or contradicted, the status is never met. The mandatory field does not make a requirement optional; a stated consequence such as exclusion applies either way.
+The status must agree with your reason: if anything required is absent, below a threshold, over a limit, expired or contradicted, the status is never met. A consequence stated in the tender, such as exclusion, applies whatever the requirement looks like.
+Write reasons for the bidder in plain words; never mention field names, flags or the requirement schema.
 Compare numbers, dates and limits exactly; check expiry dates against the submission deadline. bidEvidence must be a short verbatim quote from the bid ("" if none). bidPage is the <page n> of the evidence, or null. Return exactly one finding per requirement id given.`;
 
 const Out = z.object({ findings: z.array(Finding) });

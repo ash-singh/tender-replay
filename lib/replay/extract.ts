@@ -3,7 +3,8 @@ import { callJson, FAST_MODEL, type CallJson } from "./llm";
 import { chunkPages, renderPages } from "./ingest";
 import { Requirement, type Page } from "./schemas";
 
-const SYSTEM = `You are a public-procurement compliance analyst. From tender documents, extract every requirement a bidder must satisfy to avoid exclusion or score loss: eligibility/selection criteria (turnover, insurance, certifications, references), mandatory documents and declarations, format rules (page limits, language, file naming, signatures), technical/specification must-haves, commercial terms (pricing forms, bid validity, payment), and deadlines. One atomic requirement per item. Quote thresholds exactly (amounts, dates, counts). Ignore buyer-side obligations and pure background text. Requirements hidden in annexes or footnotes matter most.`;
+const SYSTEM = `You are a public-procurement compliance analyst. From tender documents, extract every requirement a bidder must satisfy to avoid exclusion or score loss: eligibility/selection criteria (turnover, insurance, certifications, references), mandatory documents and declarations, format rules (page limits, language, file naming, signatures), technical/specification must-haves, commercial terms (pricing forms, bid validity, payment), and deadlines. One atomic requirement per item. Quote thresholds exactly (amounts, dates, counts). Ignore buyer-side obligations and pure background text. Requirements hidden in annexes or footnotes matter most.
+consequence: exclusion for pass/fail rules, eligibility, mandatory documents and anything the tender says will lead to exclusion, rejection or disqualification ("must", "will be excluded", "will be rejected", "will be disqualified"); score_loss for scored or evaluated answers. If the tender states no consequence, use exclusion.`;
 
 const Out = z.object({ requirements: z.array(Requirement.omit({ id: true })) });
 

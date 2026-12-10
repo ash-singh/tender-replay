@@ -5,15 +5,27 @@ export type Page = z.infer<typeof Page>;
 
 export const Category = z.enum(["eligibility", "document", "format", "technical", "commercial", "deadline"]);
 
+/** What the tender says happens if the bid fails this requirement: thrown out, or marked down. */
+export const Consequence = z.enum(["exclusion", "score_loss"]);
+export type Consequence = z.infer<typeof Consequence>;
+
 export const Requirement = z.object({
   id: z.string(), // "R-001"
   text: z.string(),
   category: Category,
-  mandatory: z.boolean(),
+  consequence: Consequence,
   sourcePage: z.number().int(),
   evidenceNeeded: z.string(),
 });
 export type Requirement = z.infer<typeof Requirement>;
+
+/** Stored results from before `consequence` have `mandatory` instead. Read them without a paid re-run;
+ *  anything unclear counts as exclusion, never silently as points. */
+export function normaliseRequirement(raw: unknown): Requirement {
+  const r = raw as { consequence?: unknown; mandatory?: unknown };
+  const consequence = r.consequence ?? (r.mandatory === false ? "score_loss" : "exclusion");
+  return Requirement.parse({ ...(raw as object), consequence });
+}
 
 export const Status = z.enum(["met", "partial", "missing", "non_compliant"]);
 // Field order matters: structured output is generated in this order, so evidence and reasoning come before the verdict.

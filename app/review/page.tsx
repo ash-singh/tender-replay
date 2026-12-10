@@ -107,7 +107,7 @@ export default function ReviewPage() {
                   <tr key={q.id} className="border-t border-slate-200 align-top dark:border-slate-800">
                     <td className="py-2 pr-3 font-mono">{q.id}</td>
                     <td className="py-2 pr-3">{q.text}<div className="text-xs text-slate-500">Evidence: {q.evidenceNeeded}</div></td>
-                    <td className="py-2 pr-3">{q.category}{q.mandatory ? " · mandatory" : ""}</td>
+                    <td className="py-2 pr-3">{q.category} · {q.consequence === "exclusion" ? "could exclude" : "points"}</td>
                     <td className="py-2">{q.sourcePage}</td>
                   </tr>
                 ))}
