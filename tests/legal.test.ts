@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { analyticsToken, legalContact } from "../lib/site/legal";
+import { analyticsToken, legalContact, PROTOTYPE_LABEL } from "../lib/site/legal";
 import { handleReview } from "../lib/replay/review";
 import { fakeLlm, upload } from "./helpers";
 
@@ -36,6 +36,7 @@ describe("site chrome", () => {
   const layout = read("layout.tsx");
   it("labels the site as the Impact Lab prototype", () => {
     expect(layout).toContain("{PROTOTYPE_LABEL}");
+    expect(PROTOTYPE_LABEL).toContain("2nd place");
   });
   it("links the Impressum and the privacy page from the footer", () => {
     expect(layout).toContain('href="/impressum"');

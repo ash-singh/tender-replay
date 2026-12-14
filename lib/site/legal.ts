@@ -1,7 +1,7 @@
 // Contact details for the Impressum and the privacy page. They come from env so no personal
 // data lands in this public repo. Unset values show as clear placeholders on the page.
 
-export const PROTOTYPE_LABEL = "Impact Lab prototype · Dec 2026";
+export const PROTOTYPE_LABEL = "Prototype · 2nd place, Claude Impact Lab Munich · Dec 2026";
 
 export type LegalContact = { name: string; address: string[]; email: string; complete: boolean };
 

@@ -1,5 +1,7 @@
 # Bid Expert
 
+Built in one day at the Claude Impact Lab in Munich on 10 Dec 2026, where it won 2nd place. This is the prototype from that day.
+
 **Problem:** Tenders run to hundreds of pages. Missing one requirement can get a bid excluded, and small firms often don't bid at all.
 
 **Bid Expert** checks a draft bid against the tender before you submit. A bidder uploads the tender and their draft bid and gets a **verdict** with **Bid readiness NN/100**, then the issues to fix, grouped under:
