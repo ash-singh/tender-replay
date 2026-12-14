@@ -91,6 +91,7 @@ export async function handleReview(
   } = {},
 ): Promise<Response> {
   const lim = { ...LIMITS, ...limits };
+  const started = Date.now();
   try {
     const form = await req.formData();
     checkAccess(form.get("accessCode"), access);
@@ -111,6 +112,11 @@ export async function handleReview(
     const { requirements, findings } = await runBlind(tender.pages, bid?.pages ?? null, llm);
     // Grouping is for the bidder's view only, so it stays out of runBlind (replay scoring is per requirement).
     const groups = findings ? await groupProblems(requirements, findings, llm) : null;
+    // One line per check, numbers only (no file names or text), so the host's logs show real use.
+    console.log(JSON.stringify({
+      event: "check", tenderPages: tender.pages.length, bidPages: bid?.pages.length ?? null,
+      requirements: requirements.length, findings: findings?.length ?? null, ms: Date.now() - started,
+    }));
     return Response.json({
       tenderPages: tender.pages.length, bidPages: bid?.pages.length ?? null, requirements, findings, groups,
       ocr: { tender: note(tender.report), bid: bid ? note(bid.report) : null },

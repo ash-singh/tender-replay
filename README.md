@@ -47,6 +47,10 @@ Runs as one long-lived Node server (`npm run build`, then `npm start`), which th
 1. New project → Deploy from GitHub repo → `ash-singh/tender-replay`.
 2. Variables: `ANTHROPIC_API_KEY`, and `ACCESS_CODE` (a long shared code; bid checks are refused without it). To switch the code off, set `ACCESS_CODE_REQUIRED=false`: the field disappears and anyone can run a check, so the hourly cap of 30 checks is then the only limit on spend. Remove the variable (or set it to `true`) to switch the code back on.
 3. Settings → Networking → Generate domain.
+4. Optional variables for the public demo:
+   - `IMPRESSUM_NAME`, `IMPRESSUM_ADDRESS` (lines separated by `|`), `IMPRESSUM_EMAIL`: shown on `/impressum` and `/datenschutz`. Kept out of the repo on purpose; until set, the pages show placeholders.
+   - `CF_WEB_ANALYTICS_TOKEN`: the site token from Cloudflare Web Analytics (cookie-free). Without it no analytics script loads. Read at build time, so redeploy after setting it.
+   - Each check writes one JSON line (`"event":"check"`, page and requirement counts, duration) to the logs, with no file names or content.
 Set a spend limit in the Claude Console too. "Run replay" (the accuracy run) is off on the hosted app; run it locally.
 
 Limits: 25 MB per file, 300 tender pages, 150 bid pages, 30 bid checks per hour for the whole app.
