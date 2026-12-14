@@ -6,9 +6,11 @@ const read = (p: string) => readFileSync(path.join(__dirname, "..", "app", p), "
 
 describe("bid check form", () => {
   const page = read("review/ReviewForm.tsx");
-  it("shows the access code field only when the server requires one", () => {
+  it("asks for the access code when the server requires one, and offers it as optional with the free limits otherwise", () => {
     expect(read("review/page.tsx")).toMatch(/codeRequired=\{accessCodeRequired\(/);
-    expect(page).toMatch(/\{codeRequired && \(/);
+    expect(page).toContain('codeRequired ? "Access code" : "Access code (optional)"');
+    expect(page).toMatch(/codeRequired \? "Ask the Bid Expert team for the code\." : FREE_NOTE/);
+    expect(page).toMatch(/FREE_LIMITS\.perVisitorPerDay/);
   });
   it("never puts the access code in the URL, even before the page's script has loaded", () => {
     // A form with no method submits as GET, so a click before hydration put ?accessCode=… in the URL.
