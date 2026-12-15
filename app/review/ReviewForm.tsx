@@ -146,7 +146,7 @@ export default function ReviewForm({ codeRequired }: { codeRequired: boolean }) 
             hint="Without it, you get the list of requirements only." />
           <label className="block sm:col-span-2">
             <span className="font-medium">{codeRequired ? "Access code" : "Access code (optional)"}</span>
-            <input name="accessCode" type="password" autoComplete="current-password"
+            <input name="accessCode" type="password" autoComplete="off" data-1p-ignore data-lpignore="true"
               className="mt-1 block w-full max-w-xs rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none" />
             <span className="text-xs text-slate-500">{codeRequired ? "Ask the Bid Expert team for the code." : FREE_NOTE}</span>
           </label>
