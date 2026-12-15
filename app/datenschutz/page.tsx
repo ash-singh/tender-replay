@@ -33,6 +33,8 @@ export default function DatenschutzPage() {
         Die Seite läuft bei Railway Corporation (USA). Beim Aufruf werden technisch notwendige Daten wie
         IP-Adresse, Zeitpunkt und aufgerufene Adresse in Server-Logs verarbeitet. Für jede Prüfung protokollieren
         wir nur Zahlen (Seitenzahl, Anzahl Anforderungen, Dauer), keine Dateinamen oder Inhalte.
+        Für kostenlose Prüfungen ohne Zugangscode halten wir Ihre IP-Adresse bis zu 24 Stunden nur im Arbeitsspeicher,
+        um die Zahl der Prüfungen pro Besucher zu begrenzen; sie wird dafür nicht dauerhaft gespeichert oder weitergegeben.
         Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (sicherer Betrieb der Seite).
       </p>
 

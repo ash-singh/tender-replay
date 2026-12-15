@@ -53,7 +53,7 @@ describe("check log line", () => {
     log.mockRestore();
     expect(lines).toHaveLength(1);
     const entry = JSON.parse(lines[0]);
-    expect(Object.keys(entry).sort()).toEqual(["bidPages", "event", "findings", "ms", "requirements", "tenderPages"]);
+    expect(Object.keys(entry).sort()).toEqual(["bidPages", "event", "findings", "ms", "requirements", "tenderPages", "tier"]);
     expect(lines[0]).not.toContain(".pdf");
   });
 });

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { isCannotCheck, NOT_CHECKED, type Finding, type ProblemGroup, type Requirement } from "@/lib/replay/schemas";
 import { summarise, verdict, type IssueGroup, type Verdict } from "@/lib/replay/summary";
-import { checkPdf, fileSize } from "@/lib/replay/upload";
+import { checkPdf, fileSize, FREE_LIMITS } from "@/lib/replay/upload";
 import CheckLoader from "./CheckLoader";
 import { TrustBadges } from "../TrustBadges";
 
@@ -16,6 +16,10 @@ const LABEL: Record<string, [string, string, string]> = {
   cannot_check: ["Can't check", "bg-slate-100 text-slate-700 ring-slate-200", "?"],
   met: ["Met", "bg-emerald-50 text-emerald-800 ring-emerald-200", "✓"],
 };
+/** Shown under the optional code field while the code is off: the same numbers the server enforces. */
+const FREE_NOTE = `Without a code you get ${FREE_LIMITS.perVisitorPerDay} free checks a day: up to ${FREE_LIMITS.maxTenderPages} tender pages, `
+  + `${FREE_LIMITS.maxBidPages} bid pages and ${FREE_LIMITS.maxBytes / 1024 / 1024} MB per file. A code from the Bid Expert team lifts these limits.`;
+
 const kind = (f: Finding) => (f.reason === NOT_CHECKED ? "not_checked" : isCannotCheck(f) ? "cannot_check" : f.status);
 
 /** What /api/review says about scanned pages of one document. */
@@ -140,14 +144,12 @@ export default function ReviewForm({ codeRequired }: { codeRequired: boolean }) 
           <DropZone name="tender" label="Tender (PDF)" required disabled={busy} hint="Word file? Save it as PDF first." />
           <DropZone name="bid" label="Your draft bid (PDF, optional)" disabled={busy} onFile={setHasBid}
             hint="Without it, you get the list of requirements only." />
-          {codeRequired && (
-            <label className="block sm:col-span-2">
-              <span className="font-medium">Access code</span>
-              <input name="accessCode" type="password" autoComplete="current-password"
-                className="mt-1 block w-full max-w-xs rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none" />
-              <span className="text-xs text-slate-500">Ask the Bid Expert team for the code.</span>
-            </label>
-          )}
+          <label className="block sm:col-span-2">
+            <span className="font-medium">{codeRequired ? "Access code" : "Access code (optional)"}</span>
+            <input name="accessCode" type="password" autoComplete="off" data-1p-ignore data-lpignore="true"
+              className="mt-1 block w-full max-w-xs rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none" />
+            <span className="text-xs text-slate-500">{codeRequired ? "Ask the Bid Expert team for the code." : FREE_NOTE}</span>
+          </label>
         </fieldset>
         <div className="mt-5 flex flex-wrap items-center gap-4">
           <button disabled={busy || !ready}
