@@ -10,7 +10,7 @@ Built in one day at the Claude Impact Lab in Munich on 10 Dec 2026, where it won
 
 Bid readiness is computed in code, never by the AI: `round(100 × (met + 0.5 × partial) / checked)`, capped at 49 while any issue could exclude you. The draft bid is optional; with the tender alone you get its requirement checklist.
 
-Live: https://web-production-ccbdc29d.up.railway.app (if the access code is switched on, ask the team for it).
+Live: **https://vergabeready.com** (also https://demo.vergabeready.com; Railway URL https://web-production-ccbdc29d.up.railway.app). If the access code is switched on, ask the team for it.
 
 > The code still says "replay" internally (repo, package, `lib/replay/`, Railway project), after the product's earlier name, Tender Replay.
 
