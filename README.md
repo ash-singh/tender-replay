@@ -10,7 +10,7 @@ Built in one day at the Claude Impact Lab in Munich on 10 Dec 2026, where it won
 
 Bid readiness is computed in code, never by the AI: `round(100 × (met + 0.5 × partial) / checked)`, capped at 49 while any issue could exclude you. The draft bid is optional; with the tender alone you get its requirement checklist.
 
-Live: https://web-production-ccbdc29d.up.railway.app (if the access code is switched on, ask the team for it).
+Live: **https://vergabeready.com** (also https://demo.vergabeready.com; Railway URL https://web-production-ccbdc29d.up.railway.app). If the access code is switched on, ask the team for it.
 
 > The code still says "replay" internally (repo, package, `lib/replay/`, Railway project), after the product's earlier name, Tender Replay.
 
@@ -21,6 +21,62 @@ Live: https://web-production-ccbdc29d.up.railway.app (if the access code is swit
 4. **Group and verdict:** problems are grouped into issues, sorted into "could exclude you" and "costs points", and the verdict and bid readiness are computed in code.
 
 Structured output uses the Claude API's `output_config.format` with zod schemas (`lib/replay/schemas.ts`). Uploaded bids are read in memory and never stored or cached.
+
+## Architecture
+One Next.js server (App Router, Node runtime) on Railway. No database: uploads stay in memory, caps are counted in memory, and only the accuracy run writes to disk.
+
+```mermaid
+flowchart LR
+    subgraph Browser
+        RF["/review<br/>ReviewForm"]
+        HP["/ and /case/[id]<br/>accuracy results"]
+    end
+
+    subgraph Server["Next.js server (Railway)"]
+        direction TB
+        RV["POST /api/review<br/>review.ts"]
+        GATE{"access code<br/>size and page limits<br/>hourly + free caps"}
+        ING["ingest.ts<br/>PDF → page-tagged text"]
+        OCR["ocr.ts<br/>scanned pages, signatures"]
+        subgraph Blind["runBlind (pipeline.ts)"]
+            EX["extract.ts<br/>tender → requirements"]
+            CK["check.ts<br/>bid → findings + quotes"]
+        end
+        GR["group.ts<br/>findings → issues"]
+        RUN["POST /api/run<br/>run.ts (local only)"]
+        SC["score.ts<br/>match vs answer key"]
+    end
+
+    subgraph Claude["Claude API (ANTHROPIC_API_KEY)"]
+        S["Sonnet 5.5<br/>OCR, extract, check, group"]
+        O["Opus 5.5<br/>judge (scoring)"]
+    end
+
+    subgraph Disk
+        CASES["data/cases/*<br/>tender, bid, answer_key"]
+        RES["results/*.json"]
+        CACHE[".cache/<br/>LLM + OCR replies"]
+    end
+
+    RF -- "tender + draft bid (PDF)" --> RV --> GATE --> ING --> OCR --> EX --> CK --> GR
+    GR -- "requirements, findings, groups" --> RF
+    RF -. "verdict + readiness<br/>computed in browser (summary.ts)" .-> RF
+
+    RUN --> CASES
+    RUN --> Blind
+    Blind --> SC --> RES
+    RES --> HP
+
+    OCR & EX & CK & GR --> S
+    SC --> O
+    RUN -. "cached calls" .-> CACHE
+```
+
+- **Bid check** (`/review`): access and caps are checked before any Claude call, so a refused upload costs nothing. Nothing is stored or cached.
+- **Accuracy run** (`/api/run`, `scripts/run.ts`): same blind pipeline over a test case, then the answer key is loaded and Opus scores the result. Off on the hosted app.
+- **Verdict and readiness**: computed in code (`lib/replay/summary.ts`), never by Claude.
+- **Errors**: spend limit or no credit → 503 "paused, budget used up"; any other Claude failure → 502.
+
 
 ## How we test it: "How accurate the AI was"
 The same pipeline runs blind over a test case whose flaws we already know, then is scored against them. Only after the check is `answer_key.json` loaded: Claude Opus 5.5 matches the issues raised to the known flaws → caught, missed, false alarms (precision, recall, F1), plus hours saved and a human-review baseline. These replay runs are cached in `.cache/` so re-runs are instant.
@@ -37,7 +93,7 @@ Check what a PDF gives: `npx tsx --env-file=.env.local scripts/ocr-check.ts <fil
 ## Run
 ```bash
 npm install
-cp .env.example .env.local   # add ANTHROPIC_API_KEY
+echo "ANTHROPIC_API_KEY=sk-ant-..." > .env.local   # your key from console.anthropic.com
 npm run dev                  # UI at http://localhost:3000; check a bid at /review (no access code needed locally)
 npx tsx --env-file=.env.local scripts/run.ts demo-grounds-maintenance   # accuracy run (CLI) → results/<case>.json
 npx vitest run               # tests (no API key needed)
@@ -54,6 +110,15 @@ Runs as one long-lived Node server (`npm run build`, then `npm start`), which th
    - `CF_WEB_ANALYTICS_TOKEN`: the site token from Cloudflare Web Analytics (cookie-free). Without it no analytics script loads. Read at build time, so redeploy after setting it.
    - Each check writes one JSON line (`"event":"check"`, page and requirement counts, duration) to the logs, with no file names or content.
 Set a spend limit in the Claude Console too (a workspace of its own for this app's key): it is the only cap that survives restarts. When it is reached, checks show a "paused, budget used up" message instead of a generic failure. "Run replay" (the accuracy run) is off on the hosted app; run it locally.
+
+### Rotate the Claude API key
+When the key expires or is revoked, checks fail with "The review failed" and the logs show `401 authentication_error`.
+1. [Claude Console](https://console.anthropic.com/settings/keys) → this app's workspace → Create Key. Copy it (shown once).
+2. Railway → service → Variables → set `ANTHROPIC_API_KEY` to the new key. Railway redeploys on save; if not, Deployments → Redeploy.
+3. Locally, update `ANTHROPIC_API_KEY` in `.env.local` and restart `npm run dev`.
+4. Run one check on the live app, then delete the old key in the Console.
+
+A "paused, budget used up" message is not a key problem: raise the workspace spend limit or add credit instead.
 
 Limits: 25 MB per file, 300 tender pages, 150 bid pages, 30 bid checks per hour for the whole app. Free checks (code switched off) have the smaller limits above. The caps are counted in memory: exact on one instance, reset on every deploy.
 
