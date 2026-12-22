@@ -45,8 +45,10 @@ export default function RootLayout({
 }>) {
   const token = analyticsToken();
   return (
-    <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col antialiased`}>
+    // The font variables go on <html>: design-tokens.css reads them in :root, and a variable set only on <body>
+    // is undefined there, which made every `font:` shorthand that uses --ds-font-sans invalid.
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body className="flex min-h-screen flex-col antialiased">
         <header className="no-print border-b border-divider bg-canvas">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-(--ds-gutter)">
             <Link href="/" className="flex items-center gap-2.5 text-ink">

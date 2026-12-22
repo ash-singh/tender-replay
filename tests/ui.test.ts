@@ -86,3 +86,12 @@ describe("styles", () => {
     expect(read("globals.css")).not.toMatch(/Arial/);
   });
 });
+
+describe("fonts", () => {
+  it("sets the font variables on <html>, where design-tokens.css reads them", () => {
+    // design-tokens.css defines --ds-font-sans in :root from var(--font-geist-sans). If the variable is only on <body>,
+    // it is undefined at :root, every font: shorthand that uses it is invalid, and headings fall back to the base size.
+    expect(read("layout.tsx")).toMatch(/<html[^>]*className=\{`\$\{geistSans\.variable\}/);
+    expect(read("layout.tsx")).not.toMatch(/<body[^>]*geistSans\.variable/);
+  });
+});
