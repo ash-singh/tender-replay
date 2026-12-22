@@ -1,0 +1,169 @@
+/*
+ * Design tokens: flat, soft-gradient minimalism.
+ *
+ * Shared with ApplyNow (frontend/app/design-tokens.css): keep the two in step.
+ * Values come from wearables.developer.meta.com (computed styles, Dec 2026).
+ * Meta's own typeface is not licensed for reuse, so the open Geist variable
+ * font stands in for it.
+ *
+ * Layer 1 (:root) is plain CSS custom properties, framework-agnostic, so any
+ * app can copy this block. Layer 2 (@theme inline) maps them onto Tailwind 4
+ * utilities: text-ink, text-muted, bg-canvas, bg-surface, bg-accent,
+ * border-divider, rounded-card, rounded-media, rounded-pill, and so on.
+ *
+ * Rules the values imply: no box shadows, no backdrop blur, one accent colour,
+ * transitions of .1s ease, letter-spacing 0.
+ */
+
+:root {
+  /* Type */
+  --ds-font-sans: var(--font-geist-sans), "Inter", Helvetica, "Noto Sans", sans-serif;
+  --ds-font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ds-tracking: 0;
+
+  /* Colour */
+  --ds-text: #111112;
+  --ds-text-muted: #686a6e;
+  --ds-bg: #ffffff;
+  --ds-surface: #f3f4f5;
+  --ds-surface-strong: #e8e9eb;
+  --ds-accent: #0040dc;
+  --ds-accent-hover: #0035b8;
+  --ds-accent-soft: rgba(0, 64, 220, 0.08);
+  --ds-on-accent: #ffffff;
+  --ds-focus: #0143b5;
+  --ds-divider: rgba(17, 17, 18, 0.12);
+  --ds-divider-strong: rgba(17, 17, 18, 0.24);
+  --ds-scrim: rgba(17, 17, 18, 0.4);
+
+  /* Layout */
+  --ds-gutter: 32px;
+  --ds-section-y: 64px;
+  --ds-grid-gap: 32px;
+  --ds-hero-text-max: 925px;
+
+  /* Shape */
+  --ds-radius-card: 16px;
+  --ds-radius-media: 24px;
+  --ds-radius-pill: 100px;
+
+  /* Motion */
+  --ds-ease-ui: ease;
+  --ds-dur-ui: 0.1s;
+  --ds-ease-layout: cubic-bezier(0.08, 0.52, 0.52, 1);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --ds-gutter: 16px;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--ds-font-sans);
+  --font-mono: var(--ds-font-mono);
+
+  --color-ink: var(--ds-text);
+  --color-muted: var(--ds-text-muted);
+  --color-canvas: var(--ds-bg);
+  --color-surface: var(--ds-surface);
+  --color-surface-strong: var(--ds-surface-strong);
+  --color-accent: var(--ds-accent);
+  --color-accent-hover: var(--ds-accent-hover);
+  --color-accent-soft: var(--ds-accent-soft);
+  --color-on-accent: var(--ds-on-accent);
+  --color-focus: var(--ds-focus);
+  --color-divider: var(--ds-divider);
+  --color-divider-strong: var(--ds-divider-strong);
+  --color-scrim: var(--ds-scrim);
+
+  /* Kept for existing code that reads these names */
+  --color-background: var(--ds-bg);
+  --color-foreground: var(--ds-text);
+
+  --radius-card: var(--ds-radius-card);
+  --radius-media: var(--ds-radius-media);
+  --radius-pill: var(--ds-radius-pill);
+
+  --default-transition-duration: var(--ds-dur-ui);
+  --default-transition-timing-function: var(--ds-ease-ui);
+}
+
+/* Type scale: size / line-height / weight, desktop | tablet | mobile */
+@utility ds-display {
+  font: 500 3.8125rem / 1.1475 var(--ds-font-sans); /* 61 | 48 | 38 */
+  letter-spacing: var(--ds-tracking);
+  @media (max-width: 1024px) {
+    font-size: 3rem;
+    line-height: 1.1458;
+  }
+  @media (max-width: 767px) {
+    font-size: 2.375rem;
+    line-height: 1.2105;
+  }
+}
+
+@utility ds-h2 {
+  font: 500 2.375rem / 1.2105 var(--ds-font-sans); /* 38 | 34 | 30 */
+  letter-spacing: var(--ds-tracking);
+  @media (max-width: 1024px) {
+    font-size: 2.125rem;
+    line-height: 1.2059;
+  }
+  @media (max-width: 767px) {
+    font-size: 1.875rem;
+    line-height: 1.2333;
+  }
+}
+
+@utility ds-card-title {
+  font: 300 1.5rem / 1.2917 var(--ds-font-sans); /* 24 | 24 | 21, light weight */
+  letter-spacing: var(--ds-tracking);
+  @media (max-width: 767px) {
+    font-size: 1.3125rem;
+    line-height: 1.2857;
+  }
+}
+
+@utility ds-lead {
+  font: 400 1.0625rem / 1.4118 var(--ds-font-sans); /* 17/24 */
+}
+
+@utility ds-body {
+  font: 400 0.9375rem / 22px var(--ds-font-sans); /* 15/22 */
+  color: var(--ds-text-muted);
+}
+
+@utility ds-eyebrow {
+  font: 700 0.75rem / 16px var(--ds-font-sans); /* 12/16, caps typed in the text */
+  color: var(--ds-text-muted);
+}
+
+/* Brand wash behind a hero or CTA banner: the gradient at 17% opacity,
+   faded out at the top and bottom. Put it in a relatively positioned parent. */
+@utility ds-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.17;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0) 40%) 0% 100% / 200% 200% no-repeat,
+    radial-gradient(#ffd152 30%, #e26996, rgba(226, 105, 150, 0.4) 41%, transparent 52%) 109% 68% / 285% 500% no-repeat,
+    radial-gradient(#a033ff 37%, transparent 46%) 109% 68% / 285% 500% no-repeat,
+    linear-gradient(155deg, transparent 65%, #25d466 95%) center / cover no-repeat,
+    linear-gradient(45deg, #0065e0, #0f8bff) center / cover no-repeat;
+  mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
+}
+
+/* Flat card: surface fill, card radius, no border, no shadow */
+@utility ds-card {
+  background: var(--ds-surface);
+  border-radius: var(--ds-radius-card);
+}
+
+/* Accent text link */
+@utility ds-link {
+  color: var(--ds-accent);
+  font-weight: 600;
+  text-decoration: none;
+}

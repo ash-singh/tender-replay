@@ -5,15 +5,15 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Datenschutz" };
 
 const H2 = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="mb-2 mt-8 font-semibold text-brand-900">{children}</h2>
+  <h2 className="mb-2 mt-8 text-[17px] font-semibold text-ink">{children}</h2>
 );
 
 export default function DatenschutzPage() {
   const c = legalContact();
   const analytics = analyticsToken() !== null;
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 text-sm leading-relaxed text-slate-700">
-      <h1 className="mb-6 text-2xl font-semibold text-brand-900">Datenschutzerklärung</h1>
+    <main className="mx-auto max-w-3xl px-(--ds-gutter) py-16 text-[15px] leading-[22px] text-muted">
+      <h1 className="ds-h2 mb-8 text-ink">Datenschutzerklärung</h1>
 
       <H2>1. Verantwortlicher</H2>
       <p>{c.name}, {c.address.join(", ")}, E-Mail: {c.email}</p>
