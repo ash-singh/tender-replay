@@ -4,15 +4,6 @@
 /* Light look only. Dark styles apply under a .dark class (none set yet), so the OS dark mode never flips the app. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  /* Form fields and drop zones need an edge you can see (3:1 on white, WCAG 1.4.11); the 12% divider is too faint. */
-  --field-border: #8a8c90;
-}
-
-@theme inline {
-  --color-field: var(--field-border);
-}
-
 html,
 body {
   background: var(--ds-bg);
@@ -54,7 +45,7 @@ body {
     background: var(--ds-accent-hover);
   }
   .btn-secondary {
-    background: var(--ds-bg);
+    background: var(--ds-raised);
     color: var(--ds-text);
     border-color: var(--ds-divider-strong);
   }
@@ -83,10 +74,10 @@ body {
     color: var(--ds-accent-hover);
   }
 
-  /* Data panels (forms, results, tables): white with a hairline, because the grey surface is
-     hard to tell from white (1.1:1) and these hold dense content. Marketing cards use ds-card. */
+  /* Data panels (forms, results, tables): raised white with a hairline, for dense content.
+     Marketing cards use ds-card (grey surface). */
   .panel {
-    background: var(--ds-bg);
+    background: var(--ds-raised);
     border: 1px solid var(--ds-divider);
     border-radius: var(--ds-radius-card);
   }
@@ -110,7 +101,7 @@ body {
   width: 54.2%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.08) 45%, rgb(0 64 220 / 0.08) 100%);
+  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.08) 45%, var(--ds-accent-soft) 100%);
 }
 
 /* Check loader: the hero magnifier scans a small page while the bid check runs.
@@ -125,7 +116,7 @@ body {
   height: 124px;
   padding: 14px 12px;
   border-radius: 8px;
-  background: var(--ds-bg);
+  background: var(--ds-raised);
   border: 1px solid var(--ds-divider);
   overflow: hidden;
 }
@@ -154,7 +145,7 @@ body {
 @keyframes check-loader-tick {
   0% { background: var(--ds-surface-strong); }
   6% { background: var(--ds-accent); }
-  40% { background: rgb(0 64 220 / 0.25); }
+  40% { background: var(--ds-accent-soft); }
   100% { background: var(--ds-surface-strong); }
 }
 @media (prefers-reduced-motion: reduce) {

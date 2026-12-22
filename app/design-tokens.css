@@ -1,8 +1,11 @@
 /*
  * Design tokens: flat, soft-gradient minimalism.
  *
- * Shared with ApplyNow (frontend/app/design-tokens.css): keep the two in step.
- * Values come from wearables.developer.meta.com (computed styles, Dec 2026).
+ * Same structure as ApplyNow's frontend/app/design-tokens.css; layout, type
+ * and shape values come from wearables.developer.meta.com (computed styles,
+ * Dec 2026). The palette is Bid Expert's own: a dimmer light base and a deep
+ * teal accent, so the two apps look related but distinct. Every colour lives
+ * in the "Colour" and "Brand wash" blocks below, so a palette is one swap.
  * Meta's own typeface is not licensed for reuse, so the open Geist variable
  * font stands in for it.
  *
@@ -21,20 +24,33 @@
   --ds-font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --ds-tracking: 0;
 
-  /* Colour */
+  /* Colour. Contrast (WCAG): text 17.8:1 on bg; muted 5.8:1 on bg, 5.2:1 on
+     surface; accent 5.5:1 on bg, 4.9:1 on surface, 5.8:1 on raised; white on
+     accent 5.8:1; field border 3.6:1 on bg. */
   --ds-text: #111112;
-  --ds-text-muted: #686a6e;
-  --ds-bg: #ffffff;
-  --ds-surface: #f3f4f5;
-  --ds-surface-strong: #e8e9eb;
-  --ds-accent: #0040dc;
-  --ds-accent-hover: #0035b8;
-  --ds-accent-soft: rgba(0, 64, 220, 0.08);
+  --ds-text-muted: #5f6166;
+  --ds-bg: #f7f8f9;
+  --ds-raised: #ffffff; /* forms, results and tables sit on white panels */
+  --ds-surface: #e9ebee;
+  --ds-surface-strong: #dcdfe3;
+  --ds-accent: #0a7268;
+  --ds-accent-hover: #085d55;
+  --ds-accent-soft: rgba(10, 114, 104, 0.1);
   --ds-on-accent: #ffffff;
-  --ds-focus: #0143b5;
-  --ds-divider: rgba(17, 17, 18, 0.12);
-  --ds-divider-strong: rgba(17, 17, 18, 0.24);
+  --ds-focus: #0a7268;
+  --ds-divider: rgba(17, 17, 18, 0.18);
+  --ds-divider-strong: rgba(17, 17, 18, 0.3);
+  --ds-field-border: #808287;
   --ds-scrim: rgba(17, 17, 18, 0.4);
+
+  /* Brand wash: the Meta gradient's shape, tinted toward the teal accent */
+  --ds-wash-base-from: #0a7268;
+  --ds-wash-base-to: #1fb5a3;
+  --ds-wash-warm: #ffd152;
+  --ds-wash-mid: #2bb3a3;
+  --ds-wash-mid-fade: rgba(43, 179, 163, 0.4);
+  --ds-wash-deep: #0e5f8a;
+  --ds-wash-corner: #25d466;
 
   /* Layout */
   --ds-gutter: 32px;
@@ -66,6 +82,8 @@
   --color-ink: var(--ds-text);
   --color-muted: var(--ds-text-muted);
   --color-canvas: var(--ds-bg);
+  --color-raised: var(--ds-raised);
+  --color-field: var(--ds-field-border);
   --color-surface: var(--ds-surface);
   --color-surface-strong: var(--ds-surface-strong);
   --color-accent: var(--ds-accent);
@@ -148,10 +166,10 @@
   opacity: 0.17;
   background:
     radial-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0) 40%) 0% 100% / 200% 200% no-repeat,
-    radial-gradient(#ffd152 30%, #e26996, rgba(226, 105, 150, 0.4) 41%, transparent 52%) 109% 68% / 285% 500% no-repeat,
-    radial-gradient(#a033ff 37%, transparent 46%) 109% 68% / 285% 500% no-repeat,
-    linear-gradient(155deg, transparent 65%, #25d466 95%) center / cover no-repeat,
-    linear-gradient(45deg, #0065e0, #0f8bff) center / cover no-repeat;
+    radial-gradient(var(--ds-wash-warm) 30%, var(--ds-wash-mid), var(--ds-wash-mid-fade) 41%, transparent 52%) 109% 68% / 285% 500% no-repeat,
+    radial-gradient(var(--ds-wash-deep) 37%, transparent 46%) 109% 68% / 285% 500% no-repeat,
+    linear-gradient(155deg, transparent 65%, var(--ds-wash-corner) 95%) center / cover no-repeat,
+    linear-gradient(45deg, var(--ds-wash-base-from), var(--ds-wash-base-to)) center / cover no-repeat;
   mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
 }
 

@@ -147,7 +147,7 @@ export default function ReviewForm({ codeRequired }: { codeRequired: boolean }) 
           <label className="block sm:col-span-2">
             <span className="text-[15px] font-semibold text-ink">{codeRequired ? "Access code" : "Access code (optional)"}</span>
             <input name="accessCode" type="password" autoComplete="off" data-1p-ignore data-lpignore="true"
-              className="mt-2 block h-11 w-full max-w-xs rounded-xl border border-field bg-canvas px-4 text-[15px] text-ink" />
+              className="mt-2 block h-11 w-full max-w-xs rounded-xl border border-field bg-raised px-4 text-[15px] text-ink" />
             <span className="mt-1 block text-[13px] text-muted">{codeRequired ? "Ask the Bid Expert team for the code." : FREE_NOTE}</span>
           </label>
         </fieldset>
@@ -227,9 +227,9 @@ function Requirements({ requirements, tenderPages, collapsed }: { requirements: 
 }
 
 const TONE: Record<Verdict["tone"], string> = {
-  red: "border-red-200 border-t-red-600 bg-white text-red-900",
-  amber: "border-amber-200 border-t-amber-500 bg-white text-amber-900",
-  green: "border-emerald-200 border-t-emerald-600 bg-white text-emerald-900",
+  red: "border-red-200 border-t-red-600 bg-raised text-red-900",
+  amber: "border-amber-200 border-t-amber-500 bg-raised text-amber-900",
+  green: "border-emerald-200 border-t-emerald-600 bg-raised text-emerald-900",
 };
 
 const SECTIONS = [
@@ -321,7 +321,7 @@ function Findings({ review, findings }: { review: Review; findings: Finding[] })
           {shown.map(({ key, title }) => (
             <a key={key} href={`#${key}`}
               onClick={() => { const el = document.getElementById(key); if (el instanceof HTMLDetailsElement) el.open = true; }}
-              className="rounded-pill border border-current/25 bg-canvas px-3.5 py-1.5 font-medium transition-colors hover:bg-surface">
+              className="rounded-pill border border-current/25 bg-raised px-3.5 py-1.5 font-medium transition-colors hover:bg-surface">
               {title}: <span className="font-semibold tabular-nums">{summary[key].length}</span>
             </a>
           ))}
