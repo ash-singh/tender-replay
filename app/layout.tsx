@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { SITE, siteUrl } from "@/lib/site/brand";
-import { Inter, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import Script from "next/script";
 import { analyticsToken, PROTOTYPE_LABEL } from "@/lib/site/legal";
 import { Logo } from "./Logo";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+// Geist stands in for Meta's Optimistic typeface, which is not licensed for reuse (see design-tokens.css).
+const geistSans = Geist({
+  variable: "--font-geist-sans",
   subsets: ["latin"],
 });
 
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: `${SITE.name}: ${SITE.tagline}`, description: SITE.description },
 };
 
-export const viewport: Viewport = { themeColor: SITE.navy };
+export const viewport: Viewport = { themeColor: SITE.themeColor };
 
 export default function RootLayout({
   children,
@@ -45,30 +46,29 @@ export default function RootLayout({
   const token = analyticsToken();
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${geistMono.variable} flex min-h-screen flex-col antialiased`}>
-        <header className="no-print border-b border-slate-200 bg-white">
-          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-            <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-brand-900">
+      <body className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col antialiased`}>
+        <header className="no-print border-b border-divider bg-canvas">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-(--ds-gutter)">
+            <Link href="/" className="flex items-center gap-2.5 text-ink">
               <Logo />
-              <span className="text-lg">Bid Expert</span>
-              <span className="hidden rounded-full border border-slate-300 px-2 py-0.5 text-[11px] font-normal text-slate-500 sm:inline">
+              <span className="text-[17px] font-semibold">Bid Expert</span>
+              <span className="hidden rounded-pill bg-surface px-2.5 py-0.5 text-xs font-medium text-muted sm:inline">
                 {PROTOTYPE_LABEL}
               </span>
             </Link>
-            <Link href="/review"
-              className="rounded-md bg-brand-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-800">
+            <Link href="/review" className="btn-primary">
               Check your bid
             </Link>
           </div>
         </header>
         <div className="flex-1">{children}</div>
-        <footer className="no-print border-t border-slate-200 bg-white">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-slate-500">
+        <footer className="no-print border-t border-divider bg-canvas">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-(--ds-gutter) py-8 text-[13px] leading-5 text-muted">
             <span>© Bid Expert · Your edge for winning public tenders</span>
             <span>Your files are used for the check only. We keep no copy.</span>
-            <nav className="flex gap-4">
-              <Link href="/impressum" className="hover:text-slate-700">Impressum</Link>
-              <Link href="/datenschutz" className="hover:text-slate-700">Datenschutz</Link>
+            <nav className="flex gap-6">
+              <Link href="/impressum" className="font-semibold text-muted hover:text-ink">Impressum</Link>
+              <Link href="/datenschutz" className="font-semibold text-muted hover:text-ink">Datenschutz</Link>
             </nav>
           </div>
         </footer>

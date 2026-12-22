@@ -12,8 +12,8 @@ export function TrustBadges({ className = "", codeRequired }: { className?: stri
   return (
     <ul className={`flex flex-wrap gap-2 ${className}`}>
       {BADGES.filter(([, text]) => codeRequired || text !== CODE_BADGE).map(([d, text]) => (
-        <li key={text} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600">
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 text-brand-600" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+        <li key={text} className="inline-flex items-center gap-1.5 rounded-pill bg-surface px-3 py-1.5 text-[13px] leading-4 font-medium text-ink">
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 text-accent" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
           {text}
         </li>
       ))}

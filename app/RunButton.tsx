@@ -10,7 +10,7 @@ export function RunButton({ caseId, label = "Run the test" }: { caseId: string; 
     <span className="inline-flex items-center gap-2">
       <button
         disabled={busy}
-        className="rounded-md border border-brand-200 bg-white px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-50"
+        className="btn-secondary btn-sm"
         onClick={async () => {
           setBusy(true); setErr(null);
           const res = await fetch("/api/run", { method: "POST", body: JSON.stringify({ caseId }) });
@@ -21,7 +21,7 @@ export function RunButton({ caseId, label = "Run the test" }: { caseId: string; 
       >
         {busy ? "Running the test… (1 to 3 min)" : label}
       </button>
-      {err && <span className="text-xs text-red-600">{err}</span>}
+      {err && <span className="text-[13px] text-red-700">{err}</span>}
     </span>
   );
 }

@@ -5,9 +5,12 @@ export const SITE = {
   tagline: "Your edge for winning public tenders.",
   description:
     "Winning starts with not losing on a technicality. Bid Expert checks your bid against every requirement in the tender before you submit.",
-  navy: "#1f3f70",
-  navyDark: "#122644",
-  light: "#f0f4f7",
+  // Colours from app/design-tokens.css, for next/og pictures that cannot read CSS.
+  accent: "#0a7268",
+  ink: "#111112",
+  muted: "#5f6166",
+  surface: "#e9ebee",
+  themeColor: "#f7f8f9",
 };
 
 /** Public address of the site, for absolute share links. Set NEXT_PUBLIC_SITE_URL when deployed. */
@@ -23,8 +26,8 @@ export function siteUrl(): URL {
 export function Mark({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32">
-      <rect x="4" y="2" width="22" height="28" rx="3" fill={SITE.navy} />
-      <path d="M9 9h12M9 13.5h8" stroke="#b6cae6" strokeWidth="2" strokeLinecap="round" />
+      <rect x="4" y="2" width="22" height="28" rx="3" fill={SITE.accent} />
+      <path d="M9 9h12M9 13.5h8" stroke="#a9d4cf" strokeWidth="2" strokeLinecap="round" />
       <circle cx="22" cy="22" r="7.5" fill="#ffffff" />
       <circle cx="22" cy="22" r="6" fill="#059669" />
       <path d="M19.2 22.1l1.9 1.9 3.8-3.9" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

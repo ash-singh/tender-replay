@@ -1,0 +1,187 @@
+/*
+ * Design tokens: flat, soft-gradient minimalism.
+ *
+ * Same structure as ApplyNow's frontend/app/design-tokens.css; layout, type
+ * and shape values come from wearables.developer.meta.com (computed styles,
+ * Dec 2026). The palette is Bid Expert's own: a dimmer light base and a deep
+ * teal accent, so the two apps look related but distinct. Every colour lives
+ * in the "Colour" and "Brand wash" blocks below, so a palette is one swap.
+ * Meta's own typeface is not licensed for reuse, so the open Geist variable
+ * font stands in for it.
+ *
+ * Layer 1 (:root) is plain CSS custom properties, framework-agnostic, so any
+ * app can copy this block. Layer 2 (@theme inline) maps them onto Tailwind 4
+ * utilities: text-ink, text-muted, bg-canvas, bg-surface, bg-accent,
+ * border-divider, rounded-card, rounded-media, rounded-pill, and so on.
+ *
+ * Rules the values imply: no box shadows, no backdrop blur, one accent colour,
+ * transitions of .1s ease, letter-spacing 0.
+ */
+
+:root {
+  /* Type */
+  --ds-font-sans: var(--font-geist-sans), "Inter", Helvetica, "Noto Sans", sans-serif;
+  --ds-font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ds-tracking: 0;
+
+  /* Colour. Contrast (WCAG): text 17.8:1 on bg; muted 5.8:1 on bg, 5.2:1 on
+     surface; accent 5.5:1 on bg, 4.9:1 on surface, 5.8:1 on raised; white on
+     accent 5.8:1; field border 3.6:1 on bg. */
+  --ds-text: #111112;
+  --ds-text-muted: #5f6166;
+  --ds-bg: #f7f8f9;
+  --ds-raised: #ffffff; /* forms, results and tables sit on white panels */
+  --ds-surface: #e9ebee;
+  --ds-surface-strong: #dcdfe3;
+  --ds-accent: #0a7268;
+  --ds-accent-hover: #085d55;
+  --ds-accent-soft: rgba(10, 114, 104, 0.1);
+  --ds-on-accent: #ffffff;
+  --ds-focus: #0a7268;
+  --ds-divider: rgba(17, 17, 18, 0.18);
+  --ds-divider-strong: rgba(17, 17, 18, 0.3);
+  --ds-field-border: #808287;
+  --ds-scrim: rgba(17, 17, 18, 0.4);
+
+  /* Brand wash: the Meta gradient's shape, tinted toward the teal accent */
+  --ds-wash-base-from: #0a7268;
+  --ds-wash-base-to: #1fb5a3;
+  --ds-wash-warm: #ffd152;
+  --ds-wash-mid: #2bb3a3;
+  --ds-wash-mid-fade: rgba(43, 179, 163, 0.4);
+  --ds-wash-deep: #0e5f8a;
+  --ds-wash-corner: #25d466;
+
+  /* Layout */
+  --ds-gutter: 32px;
+  --ds-section-y: 64px;
+  --ds-grid-gap: 32px;
+  --ds-hero-text-max: 925px;
+
+  /* Shape */
+  --ds-radius-card: 16px;
+  --ds-radius-media: 24px;
+  --ds-radius-pill: 100px;
+
+  /* Motion */
+  --ds-ease-ui: ease;
+  --ds-dur-ui: 0.1s;
+  --ds-ease-layout: cubic-bezier(0.08, 0.52, 0.52, 1);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --ds-gutter: 16px;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--ds-font-sans);
+  --font-mono: var(--ds-font-mono);
+
+  --color-ink: var(--ds-text);
+  --color-muted: var(--ds-text-muted);
+  --color-canvas: var(--ds-bg);
+  --color-raised: var(--ds-raised);
+  --color-field: var(--ds-field-border);
+  --color-surface: var(--ds-surface);
+  --color-surface-strong: var(--ds-surface-strong);
+  --color-accent: var(--ds-accent);
+  --color-accent-hover: var(--ds-accent-hover);
+  --color-accent-soft: var(--ds-accent-soft);
+  --color-on-accent: var(--ds-on-accent);
+  --color-focus: var(--ds-focus);
+  --color-divider: var(--ds-divider);
+  --color-divider-strong: var(--ds-divider-strong);
+  --color-scrim: var(--ds-scrim);
+
+  /* Kept for existing code that reads these names */
+  --color-background: var(--ds-bg);
+  --color-foreground: var(--ds-text);
+
+  --radius-card: var(--ds-radius-card);
+  --radius-media: var(--ds-radius-media);
+  --radius-pill: var(--ds-radius-pill);
+
+  --default-transition-duration: var(--ds-dur-ui);
+  --default-transition-timing-function: var(--ds-ease-ui);
+}
+
+/* Type scale: size / line-height / weight, desktop | tablet | mobile */
+@utility ds-display {
+  font: 500 3.8125rem / 1.1475 var(--ds-font-sans); /* 61 | 48 | 38 */
+  letter-spacing: var(--ds-tracking);
+  @media (max-width: 1024px) {
+    font-size: 3rem;
+    line-height: 1.1458;
+  }
+  @media (max-width: 767px) {
+    font-size: 2.375rem;
+    line-height: 1.2105;
+  }
+}
+
+@utility ds-h2 {
+  font: 500 2.375rem / 1.2105 var(--ds-font-sans); /* 38 | 34 | 30 */
+  letter-spacing: var(--ds-tracking);
+  @media (max-width: 1024px) {
+    font-size: 2.125rem;
+    line-height: 1.2059;
+  }
+  @media (max-width: 767px) {
+    font-size: 1.875rem;
+    line-height: 1.2333;
+  }
+}
+
+@utility ds-card-title {
+  font: 300 1.5rem / 1.2917 var(--ds-font-sans); /* 24 | 24 | 21, light weight */
+  letter-spacing: var(--ds-tracking);
+  @media (max-width: 767px) {
+    font-size: 1.3125rem;
+    line-height: 1.2857;
+  }
+}
+
+@utility ds-lead {
+  font: 400 1.0625rem / 1.4118 var(--ds-font-sans); /* 17/24 */
+}
+
+@utility ds-body {
+  font: 400 0.9375rem / 22px var(--ds-font-sans); /* 15/22 */
+  color: var(--ds-text-muted);
+}
+
+@utility ds-eyebrow {
+  font: 700 0.75rem / 16px var(--ds-font-sans); /* 12/16, caps typed in the text */
+  color: var(--ds-text-muted);
+}
+
+/* Brand wash behind a hero or CTA banner: the gradient at 17% opacity,
+   faded out at the top and bottom. Put it in a relatively positioned parent. */
+@utility ds-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.17;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0) 40%) 0% 100% / 200% 200% no-repeat,
+    radial-gradient(var(--ds-wash-warm) 30%, var(--ds-wash-mid), var(--ds-wash-mid-fade) 41%, transparent 52%) 109% 68% / 285% 500% no-repeat,
+    radial-gradient(var(--ds-wash-deep) 37%, transparent 46%) 109% 68% / 285% 500% no-repeat,
+    linear-gradient(155deg, transparent 65%, var(--ds-wash-corner) 95%) center / cover no-repeat,
+    linear-gradient(45deg, var(--ds-wash-base-from), var(--ds-wash-base-to)) center / cover no-repeat;
+  mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
+}
+
+/* Flat card: surface fill, card radius, no border, no shadow */
+@utility ds-card {
+  background: var(--ds-surface);
+  border-radius: var(--ds-radius-card);
+}
+
+/* Accent text link */
+@utility ds-link {
+  color: var(--ds-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
