@@ -43,6 +43,10 @@ describe("check loader", () => {
   it("uses the hero magnifier as decoration", () => {
     expect(loader).toMatch(/src="\/visuals\/hero-magnifier.png" alt=""/);
   });
+  it("glides the start page magnifier on desktop only, and never for people who reduce motion", () => {
+    expect(css).toMatch(/@media \(min-width: 768px\) and \(prefers-reduced-motion: no-preference\) \{\s*\.hero-magnifier \{\s*animation: hero-glide/);
+    expect(css).toMatch(/@keyframes hero-glide/);
+  });
   it("stops moving for people who reduce motion", () => {
     expect(css).toMatch(/\.check-loader-glass\s*\{\s*animation: none/);
     expect(css).toMatch(/\.check-loader-line\s*\{\s*animation: none/);
